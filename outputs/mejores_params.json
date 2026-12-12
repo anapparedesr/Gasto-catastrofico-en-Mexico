@@ -1,0 +1,153 @@
+{
+  "objetivo": "gasto_catastrofico",
+  "conjunto": "con_poblacion",
+  "modelo_elegido": "logistica",
+  "semilla": 42,
+  "columnas": {
+    "logistica": {
+      "onehot": [
+        "entidad",
+        "clase_hog_grupo",
+        "tam_loc",
+        "est_socio",
+        "educa_jefe_grupo",
+        "edad_jefe_grupo"
+      ],
+      "escalar": [
+        "tot_integ",
+        "mujeres",
+        "prop_dependientes",
+        "prop_ocupados",
+        "prop_perceptores"
+      ],
+      "pasar": [
+        "jefa",
+        "hay_menores12",
+        "hay_65mas"
+      ]
+    },
+    "arbol": {
+      "onehot": [
+        "entidad",
+        "clase_hog_grupo"
+      ],
+      "escalar": [],
+      "pasar": [
+        "tam_loc",
+        "est_socio",
+        "educa_jefe",
+        "edad_jefe",
+        "tot_integ",
+        "mujeres",
+        "prop_dependientes",
+        "prop_ocupados",
+        "prop_perceptores",
+        "jefa",
+        "hay_menores12",
+        "hay_65mas"
+      ]
+    }
+  },
+  "extras": {
+    "base": [],
+    "con_poblacion": [
+      "alguien_ss",
+      "jefe_ss",
+      "prop_ss",
+      "prop_sin_afiliacion",
+      "prop_sin_acceso",
+      "alguien_bienestar",
+      "seguro_privado",
+      "hay_discapacidad",
+      "num_discapacidad",
+      "jefe_discapacidad",
+      "hay_dificultad_leve",
+      "hay_menores5",
+      "hay_mujer_fertil",
+      "jefe_en_pareja"
+    ],
+    "con_proxys": [
+      "tiene_trabajo_subord",
+      "tiene_jubilacion",
+      "recibe_bene_gob",
+      "recibe_remesas",
+      "recibe_becas",
+      "tiene_rentas",
+      "hogar_agrope",
+      "no_paga_renta",
+      "log_estim_alqu",
+      "recibe_especie_trabajo"
+    ]
+  },
+  "mejores_params": {
+    "dummy|base": {},
+    "logistica|base": {
+      "C": 1,
+      "class_weight": null,
+      "l1_ratio": 1
+    },
+    "arbol|base": {
+      "class_weight": "balanced",
+      "max_depth": null,
+      "min_samples_leaf": 500
+    },
+    "random_forest|base": {
+      "class_weight": null,
+      "max_features": "sqrt",
+      "min_samples_leaf": 20
+    },
+    "boosting|base": {
+      "class_weight": null,
+      "l2_regularization": 1,
+      "learning_rate": 0.05,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 20
+    },
+    "dummy|con_poblacion": {},
+    "logistica|con_poblacion": {
+      "C": 1,
+      "class_weight": null,
+      "l1_ratio": 1
+    },
+    "arbol|con_poblacion": {
+      "class_weight": "balanced",
+      "max_depth": 8,
+      "min_samples_leaf": 200
+    },
+    "random_forest|con_poblacion": {
+      "class_weight": "balanced_subsample",
+      "max_features": "sqrt",
+      "min_samples_leaf": 20
+    },
+    "boosting|con_poblacion": {
+      "class_weight": "balanced",
+      "l2_regularization": 0,
+      "learning_rate": 0.1,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 20
+    },
+    "dummy|con_proxys": {},
+    "logistica|con_proxys": {
+      "C": 0.1,
+      "class_weight": null,
+      "l1_ratio": 0
+    },
+    "arbol|con_proxys": {
+      "class_weight": "balanced",
+      "max_depth": 8,
+      "min_samples_leaf": 200
+    },
+    "random_forest|con_proxys": {
+      "class_weight": null,
+      "max_features": "sqrt",
+      "min_samples_leaf": 20
+    },
+    "boosting|con_proxys": {
+      "class_weight": null,
+      "l2_regularization": 1,
+      "learning_rate": 0.1,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 100
+    }
+  }
+}
