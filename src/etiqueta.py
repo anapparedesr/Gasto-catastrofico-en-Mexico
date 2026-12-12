@@ -1,6 +1,6 @@
 """Definición única de la variable objetivo: gasto catastrófico en salud.
 
-Gasto catastrófico = 1 si salud / ingreso disponible > 0.30
+Gasto catastrófico = 1 si salud / ingreso disponible >= 0.30
 
     ingreso monetario  = ing_cor - (estim_alqu + remu_espec + transf_hog + trans_inst)
     ingreso disponible = ingreso monetario - ali_dentro
@@ -29,7 +29,7 @@ def construir_etiqueta(df: pd.DataFrame, excluir: bool = True) -> pd.DataFrame:
 
     razon = out["salud"] / out["ing_disponible"].where(valido)
     out["razon_salud"] = razon
-    out["gasto_catastrofico"] = (razon > UMBRAL).astype("Int8").where(valido)
+    out["gasto_catastrofico"] = (razon >= UMBRAL).astype("Int8").where(valido)
 
     n_excl = (~valido).sum()
     print(f"Hogares con ingreso disponible <= 0: {n_excl:,} ({n_excl / len(out):.2%})")
