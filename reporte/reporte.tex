@@ -1,0 +1,711 @@
+\documentclass[11pt,letterpaper]{article}
+
+% ---------------------------------------------------------------------------
+% Paquetes
+% ---------------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-nodecimaldot,es-tabla,es-noshorthands]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.5cm,headheight=14pt]{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../outputs/figuras/}}
+
+% ---------------------------------------------------------------------------
+% Estilo
+% ---------------------------------------------------------------------------
+\definecolor{marino}{HTML}{1F3864}
+\definecolor{azul}{HTML}{257DE0}
+\definecolor{azulclaro}{HTML}{EAF2FC}
+\definecolor{gristexto}{HTML}{555555}
+\definecolor{naranja}{HTML}{F47230}
+
+\hypersetup{colorlinks=true,linkcolor=marino,citecolor=azul,urlcolor=azul}
+
+\titleformat{\section}{\Large\bfseries\color{marino}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{marino}}{\thesubsection.}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{marino}}{\thesubsubsection.}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.6em}{0.7em}
+
+\captionsetup{font=small,labelfont={bf,color=marino},labelsep=period,justification=raggedright,singlelinecheck=false}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gristexto}Gasto catastrófico en salud en México}
+\fancyhead[R]{\small\color{gristexto}Aprendizaje de máquina, ITAM}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Caja de idea clave al inicio de cada sección
+\newtcolorbox{ideaclave}{enhanced,breakable,colback=azulclaro,colframe=azul,
+  boxrule=0pt,leftrule=3pt,arc=0pt,left=8pt,right=8pt,top=5pt,bottom=5pt,
+  fontupper=\small}
+% Caja de decisión
+\newtcolorbox{decision}[1]{enhanced,breakable,colback=white,colframe=marino,
+  boxrule=0.6pt,arc=2pt,left=8pt,right=8pt,top=4pt,bottom=5pt,
+  title={\small\bfseries #1},coltitle=white,colbacktitle=marino,fontupper=\small}
+% Indicador del resumen ejecutivo
+\newcommand{\kpi}[2]{%
+  \begin{tcolorbox}[enhanced,colback=azulclaro,colframe=azulclaro,arc=2pt,
+    halign=center,valign=center,height=2.9cm,left=4pt,right=4pt]
+    {\fontsize{22}{24}\selectfont\bfseries\color{marino}#1}\\[4pt]
+    {\footnotesize\color{gristexto}#2}
+  \end{tcolorbox}}
+
+\newcommand{\GC}{GC}
+
+% ===========================================================================
+\begin{document}
+
+% ---------------------------------------------------------------------------
+% Portada
+% ---------------------------------------------------------------------------
+\begin{titlepage}
+\centering
+\vspace*{1.2cm}
+{\large\bfseries Instituto Tecnológico Autónomo de México\par}
+\vspace{0.3cm}
+{\color{gristexto}Aprendizaje de máquina — Proyecto final\par}
+\vspace{3cm}
+{\color{marino}\rule{0.75\textwidth}{0.8pt}\par}
+\vspace{0.6cm}
+{\fontsize{24}{30}\selectfont\bfseries\color{marino}¿A quién llegar primero?\par}
+\vspace{0.4cm}
+{\Large Un modelo para priorizar hogares en riesgo de\\gasto catastrófico en salud en México\par}
+\vspace{0.6cm}
+{\color{marino}\rule{0.75\textwidth}{0.8pt}\par}
+\vspace{2.2cm}
+{\large\bfseries Integrantes del equipo\par}
+\vspace{0.3cm}
+{\large
+Paulina Garza\\
+Ana P. Paredes\\
+\textcolor{naranja}{[Integrante 3]}\\
+\textcolor{naranja}{[Integrante 4]}\par}
+\vfill
+{\small Repositorio: \url{https://github.com/anapparedesr/Gasto-catastrofico-en-Mexico}\par}
+\vspace{0.3cm}
+{\color{gristexto}Diciembre de 2026\par}
+\end{titlepage}
+
+% ---------------------------------------------------------------------------
+% Resumen ejecutivo
+% ---------------------------------------------------------------------------
+\section*{Resumen ejecutivo}
+\addcontentsline{toc}{section}{Resumen ejecutivo}
+
+Cada trimestre, \textbf{1.26 millones de hogares} en México (3.4\,\%) gastan en salud más del 30\,\% de lo que les queda después de comer. A esto se le llama \emph{gasto catastrófico en salud} (\GC{}). Un programa de protección financiera no puede llegar a todos a la vez: necesita saber \textbf{a quién atender primero}.
+
+Construimos un modelo que ordena a los hogares por riesgo \textbf{sin preguntarles cuánto ganan ni cuánto gastan}. Solo usa datos fáciles de levantar, como el tamaño del hogar, la edad del jefe o jefa, la entidad, la afiliación a servicios de salud y si hay alguien con discapacidad. Los datos son de la ENIGH 2024 \cite{inegi2024}.
+
+\begin{tcbraster}[raster columns=3,raster equal height,raster column skip=8pt]
+\kpi{56\,\%}{de los hogares con \GC{} están en el 20\,\% que el modelo marca como más riesgoso}
+\kpi{2.8$\times$}{más casos por hogar atendido que eligiendo al azar}
+\kpi{+15 pts}{de cobertura urbana al preguntar por afiliación y discapacidad}
+\end{tcbraster}
+
+\begin{itemize}
+  \item \textbf{El riesgo tiene un perfil.} Es mayor en hogares rurales, con adultos mayores, con alguna persona con discapacidad o sin seguridad social (Fig.~\ref{fig:prevalencia}).
+  \item \textbf{Lo sencillo gana.} Una regresión logística igualó o superó a random forest y boosting.
+  \item \textbf{Sirve para priorizar, no para diagnosticar.} De cada 10 hogares priorizados, uno cae en \GC{}.
+  \item \textbf{Las ciudades son el punto ciego.} Ahí vive el 65\,\% de los casos y el modelo detecta menos de la mitad.
+\end{itemize}
+
+\textbf{Recomendamos} usar el modelo como primer filtro, preguntar siempre por afiliación y discapacidad, y reforzar la estrategia urbana con otros mecanismos. Para mejorar, hacen falta mejores datos, no un algoritmo más complejo.
+
+\clearpage
+\tableofcontents
+\clearpage
+
+% ---------------------------------------------------------------------------
+\section{Introducción}
+% ---------------------------------------------------------------------------
+
+\begin{ideaclave}
+En México, la mitad del gasto en salud lo pagan las familias de su bolsillo. Cuando ese gasto es muy grande, un problema de salud se vuelve un problema económico.
+\end{ideaclave}
+
+En 2020, México destinó a salud el 6.2\,\% de su PIB, frente a un promedio de 9.3\,\% en la OCDE, y solo la mitad de ese gasto fue público \cite{vazquez2022}. La OMS define que un hogar tiene \textbf{gasto catastrófico} cuando su gasto de bolsillo en salud supera el 30\,\% de su \emph{capacidad de pago}, es decir, de lo que le queda después de cubrir la comida \cite{xu2003}. La Figura~\ref{fig:tipico} muestra la diferencia entre un hogar con \GC{} y uno sin \GC{}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{hogar_tipico.png}
+\caption{\textbf{Qué significa caer en \GC{}.} Mediana de la capacidad de pago (barra azul claro) y del gasto en salud (naranja) en el trimestre. La raya negra marca el 30\,\%. El hogar típico con \GC{} gastó 59\,\% de lo que tenía disponible; uno sin \GC{} que también gastó en salud usó apenas el 2\,\%.}
+\label{fig:tipico}
+\end{figure}
+
+Estudios anteriores con la ENIGH ya encontraron los factores asociados: vivir en una zona rural, pertenecer a un estrato bajo, no tener seguridad social, tener un jefe de 65 años o más o tener integrantes con discapacidad \cite{vazquez2022,diaz2017}. Esos estudios \emph{explican}. Nosotros damos el siguiente paso: \emph{¿con esos factores se puede identificar de antemano a los hogares en riesgo?}
+
+% ---------------------------------------------------------------------------
+\section{Problema y objetivos}
+% ---------------------------------------------------------------------------
+
+\textbf{El problema de negocio.} Una institución con presupuesto limitado (una secretaría de salud, un programa social o una aseguradora social) quiere proteger a los hogares del \GC{} con un seguro, un apoyo económico o una visita de afiliación. Si elige al azar, solo 3 o 4 de cada 100 hogares atendidos son de los que iban a caer en \GC{}. Nosotros entregamos una \textbf{lista de hogares ordenada por riesgo}, y la pregunta que responde es: \emph{si cubro al 10, 20 o 30\,\% de los hogares, ¿a cuántos de los que caerán en \GC{} alcanzo?}
+
+\textbf{Objetivo.} Estimar la probabilidad de \GC{} de cada hogar con variables que no requieren medir su ingreso ni su gasto, y así priorizar la cobertura. Para lograrlo:
+\begin{enumerate}
+  \item Construir la variable \GC{} con la ENIGH 2024, con la metodología de la OMS.
+  \item Comparar modelos de distinta complejidad y elegir el más adecuado.
+  \item Medir la cobertura que se logra al atender al 10, 20 y 30\,\% de los hogares.
+  \item Revisar si el modelo funciona igual en todos los grupos.
+  \item Identificar qué información vale la pena recolectar.
+\end{enumerate}
+
+\textbf{Tres decisiones de diseño:}
+\begin{itemize}
+  \item \textbf{Clasificar, no estimar el monto:} lo que importa es si el hogar cruza el umbral.
+  \item \textbf{Ordenar, no cortar en 0.5:} con 3.5\,\% de casos, casi ningún hogar supera una probabilidad de 50\,\%. El corte lo decide el presupuesto.
+  \item \textbf{Sin ingreso ni gasto como predictores:} forman parte de la fórmula del \GC{} y son lo más caro de medir en campo.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\section{Fuentes de datos}
+% ---------------------------------------------------------------------------
+
+Usamos la \textbf{ENIGH 2024} del INEGI \cite{inegi2024,inegi2024cat}, que es representativa del país, de cada entidad y de cada tamaño de localidad.
+
+\begin{table}[H]
+\centering
+\caption{Tablas de la ENIGH 2024 utilizadas.}
+\label{tab:fuentes}
+\small
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+Tabla & Unidad & Qué aporta \\
+\midrule
+\texttt{concentradohogar} & hogar (91\,414) & Ingresos y gastos del trimestre, composición del hogar, datos del jefe o jefa, ubicación y estrato. \\
+\texttt{poblacion} & persona & Afiliación a servicios de salud, discapacidad, edad y sexo. \\
+\texttt{viviendas} & vivienda & Materiales, servicios y equipamiento. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Tres características de la encuesta influyen en todo el análisis:
+\begin{itemize}
+  \item \textbf{Tiene pesos:} cada hogar representa a entre 4 y 7\,127 hogares del país. Lo rural está sobrerrepresentado: es el 39\,\% de la muestra, pero solo el 20\,\% del país.
+  \item \textbf{Viene en grupos de vecinos:} hay 10\,569 zonas de muestreo (UPM), y los hogares de una misma zona se parecen mucho.
+  \item \textbf{Es un solo trimestre:} el gasto y las características del hogar se miden en la misma entrevista.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\section{Análisis exploratorio}
+% ---------------------------------------------------------------------------
+
+\begin{ideaclave}
+El \GC{} es poco común (3.5\,\% de la muestra), viene de eventos grandes y se concentra en perfiles que se pueden reconocer sin preguntar el ingreso.
+\end{ideaclave}
+
+\textbf{Calidad de los datos.} No hay nulos ni duplicados. Muchos montos valen cero, lo que significa ``no gastó'', no que falte el dato. Las colas son largas (hay ingresos de hasta 17 millones), pero no parecen errores. Todos los totales son la suma exacta de sus partes, lo que facilita la fuga de información (Sección~\ref{sec:fuga}).
+
+\textbf{¿Quién cae en \GC{}?} Hay 3\,086 hogares con \GC{} en la muestra, que equivalen a 1.26 millones de hogares en el país. El riesgo es entre dos y tres veces mayor en ciertos perfiles (Fig.~\ref{fig:prevalencia}) y aumenta en los hogares pequeños y con jefes mayores (Fig.~\ref{fig:tamedad}). Probablemente se trata de adultos mayores que viven solos o en pareja.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{prevalencia_grupos.png}
+\caption{\textbf{Perfiles de riesgo.} Porcentaje ponderado de hogares con \GC{}, comparando cada grupo de mayor riesgo (azul) con su contraparte (gris). La línea punteada es el promedio nacional.}
+\label{fig:prevalencia}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{tamano_edad.png}
+\caption{\textbf{Tamaño del hogar y edad del jefe.} Porcentaje ponderado de hogares con \GC{}. Los hogares de una o dos personas y los de jefes de 75 años o más tienen entre dos y cinco veces más riesgo. Estas son dos de las variables que más usa el modelo (Fig.~\ref{fig:importancia}).}
+\label{fig:tamedad}
+\end{figure}
+
+\textbf{La geografía pesa.} En Oaxaca y Guerrero la tasa de \GC{} es más del doble del promedio nacional, y en Baja California es menor al 1\,\% (Fig.~\ref{fig:entidades}). Por eso la entidad termina siendo una de las variables más valiosas del modelo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{entidades.png}
+\caption{\textbf{Gasto catastrófico por entidad.} Porcentaje ponderado de hogares con \GC{}. En naranja, las entidades con una tasa al menos 25\,\% mayor que la nacional; en gris, las que están al menos 20\,\% por debajo.}
+\label{fig:entidades}
+\end{figure}
+
+\textbf{Dos hallazgos que importan para diseñar un programa:}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{composicion_salud.png}
+\caption{\textbf{En qué se va el dinero.} Composición del gasto de bolsillo en salud, ponderada. En los hogares con \GC{}, la mitad del gasto es hospitalización; en los demás, lo que más pesa son las medicinas. El \GC{} se parece más a un choque que a un gasto crónico, así que un seguro de gastos mayores encaja mejor que un apoyo para medicinas.}
+\label{fig:composicion}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{urbano_rural.png}
+\caption{\textbf{Dónde están los casos.} Reparto urbano y rural de todos los hogares del país y de los hogares con \GC{}, ponderado. Aunque la tasa rural es el doble, dos de cada tres hogares con \GC{} viven en zonas urbanas. Un programa que solo atienda lo rural deja fuera a la mayoría.}
+\label{fig:urbano}
+\end{figure}
+
+% ---------------------------------------------------------------------------
+\section{Preparación de los datos}
+% ---------------------------------------------------------------------------
+
+\subsection{Variable objetivo}
+\label{sec:objetivo}
+
+Seguimos la metodología de la OMS \cite{xu2003}, en la versión de Vázquez et al. \cite{vazquez2022}:
+\begin{align*}
+\text{capacidad de pago} &= \text{ingreso monetario} - \text{alimentos dentro del hogar},\\
+\text{GC} &= 1 \quad\text{si}\quad \frac{\text{gasto de bolsillo en salud}}{\text{capacidad de pago}} > 0.30.
+\end{align*}
+
+\begin{decision}{Decisión: ingreso monetario, no ingreso corriente}
+El ingreso corriente incluye cosas que no son dinero, como la renta imputada de quien vive en casa propia o los pagos en especie: alrededor del 17\,\% del total. Con una renta imputada no se puede pagar un hospital. Como consecuencia, la prevalencia que obtenemos (3.4\,\%) es mayor que el 2.5\,\% de la literatura.
+\end{decision}
+
+Excluimos a los 3\,417 hogares cuyo gasto en comida es igual o mayor que su ingreso monetario, porque para ellos la razón no está definida \cite{vazquez2022}. En el análisis de sensibilidad probamos incluirlos \cite{diaz2017}. Modelamos a \emph{todos} los hogares, no solo a los que gastaron en salud.
+
+\subsection{Prevención de fuga de información}
+\label{sec:fuga}
+
+Hay fuga de información cuando el modelo usa datos que no tendría al momento de aplicarse, o que ya contienen la respuesta \cite{kaufman2012}. Excluimos 78 columnas: el gasto en salud y el ingreso con todos sus componentes, las formas de pagar el evento (préstamos, ahorros, venta de bienes) y el resto del gasto del trimestre, que se recorta cuando hay una emergencia.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{fuga.png}
+\caption{\textbf{El costo de hacer trampa sin querer.} PR-AUC de boosting en validación cruzada al agregar variables con fuga. Con el gasto en salud como predictor, el desempeño se cuadruplica, pero un modelo así no sirve: habría que conocer de antemano lo que se quiere predecir. La línea punteada es el azar.}
+\label{fig:fuga}
+\end{figure}
+
+\subsection{Variables del modelo}
+
+\begin{table}[H]
+\centering
+\caption{Variables predictoras. Todas se pueden levantar en una entrevista corta.}
+\label{tab:variables}
+\small
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+Grupo & Variables \\
+\midrule
+Ubicación & entidad, tamaño de localidad, estrato socioeconómico \\
+Jefe o jefa & sexo, edad ($<$30, 30--44, 45--59, 60--74, 75+), escolaridad agrupada \\
+Composición & tamaño del hogar, tipo de hogar, menores de 12 y adultos de 65+, proporciones de dependientes, ocupados y perceptores \\
+Afiliación$^\ast$ & seguridad social (de alguien y del jefe), proporción sin afiliación, IMSS-Bienestar, seguro privado \\
+Discapacidad$^\ast$ & alguien con discapacidad, cuántos, si es el jefe, dificultad leve \\
+Composición fina$^\ast$ & menores de 5 años, mujeres de 15 a 49, jefe en pareja \\
+\bottomrule
+\multicolumn{2}{l}{\footnotesize $^\ast$ Construidas a partir de la tabla de personas.}
+\end{tabularx}
+\end{table}
+
+Usamos proporciones en lugar de conteos para evitar redundancia y agrupamos las categorías con muy pocos casos. Las variables de vivienda no aportaron información nueva. Las variables del diseño muestral (factor, UPM) describen cómo se seleccionó al hogar, no al hogar mismo, así que no se usan como predictores.
+
+% ---------------------------------------------------------------------------
+\section{Metodología}
+% ---------------------------------------------------------------------------
+
+\begin{ideaclave}
+Probamos de lo más sencillo a lo más flexible para ver si la complejidad valía la pena. No fue así.
+\end{ideaclave}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  caja/.style={draw=marino,fill=azulclaro,rounded corners=2pt,align=center,
+               font=\footnotesize,minimum height=1.25cm,text width=2.35cm},
+  flecha/.style={-{Stealth[length=2.2mm]},thick,marino}]
+\node[caja] (a) {ENIGH 2024\\hogares, personas\\y viviendas};
+\node[caja,right=0.45cm of a] (b) {Limpieza,\\objetivo \GC{}\\y variables};
+\node[caja,right=0.45cm of b] (c) {Partición\\60/20/20\\por UPM};
+\node[caja,right=0.45cm of c] (d) {Validación\\cruzada y\\elección};
+\node[caja,right=0.45cm of d] (e) {Prueba final\\ponderada\\y conformal};
+\draw[flecha] (a) -- (b); \draw[flecha] (b) -- (c);
+\draw[flecha] (c) -- (d); \draw[flecha] (d) -- (e);
+\end{tikzpicture}
+\caption{\textbf{Flujo de trabajo.} Cada etapa corresponde a un notebook del repositorio. Todo lo que se aprende de los datos (escalamiento, codificación, hiperparámetros) se ajusta solo con el conjunto de entrenamiento, y el de prueba se usa una sola vez, al final.}
+\label{fig:pipeline}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Modelos comparados (scikit-learn \cite{pedregosa2011}). La búsqueda en malla usó validación cruzada de 5 particiones y eligió por PR-AUC; todos se probaron con y sin pesos de clase.}
+\label{tab:modelos}
+\small
+\begin{tabularx}{\textwidth}{l X X}
+\toprule
+Modelo & Por qué & Hiperparámetros \\
+\midrule
+Referencia & Asigna la prevalencia a todos. Es el piso. & — \\
+Reg. logística & Interpretable y bien calibrada \cite{hastie2009}. & $C\in\{0.01,\ldots,10\}$, lasso o ridge \\
+Árbol & Reglas legibles, pero inestable \cite{hastie2009}. & profundidad, hoja mínima \\
+Random forest & Promedia 300 árboles \cite{breiman2001}. & variables por corte, hoja mínima \\
+Boosting & Suele ganar en datos tabulares \cite{friedman2001}. & tasa, hojas, regularización \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Comparamos tres conjuntos de variables: \emph{base} (solo la tabla de hogares), \emph{con población} (base más afiliación, discapacidad y composición) y \emph{con proxys de ingreso}. Elegimos \emph{con población}. La semilla es 42 en todo el proceso.
+
+% ---------------------------------------------------------------------------
+\section{Evaluación y validación}
+% ---------------------------------------------------------------------------
+
+\begin{ideaclave}
+Evaluamos el modelo como se usaría en la práctica: en zonas que no vio, con el peso de cada hogar en el país y contando cuántos casos se alcanzan con un presupuesto dado.
+\end{ideaclave}
+
+\begin{table}[H]
+\centering
+\caption{Partición de los 87\,997 hogares modelables, agrupada por UPM y estratificada por \GC{}.}
+\label{tab:particion}
+\small
+\begin{tabular}{l r r l}
+\toprule
+Conjunto & Hogares & Con \GC & Uso \\
+\midrule
+Entrenamiento (60\,\%) & 52\,798 & 1\,852 & ajustar y elegir modelos \\
+Calibración (20\,\%) & 17\,599 & 617 & umbrales de \emph{conformal} \\
+Prueba (20\,\%) & 17\,600 & 617 & métricas finales, una sola vez \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Por UPM:} si un hogar queda en entrenamiento y su vecino en prueba, el modelo acierta por haber visto al vecino. Al separar por zonas completas se simula el caso de evaluar hogares en lugares nuevos.
+  \item \textbf{20\,\% para prueba:} con 617 casos, el recall tiene un margen de error de $\pm4$ puntos.
+\end{itemize}
+
+\begin{decision}{Por qué no usamos \emph{accuracy}}
+Un modelo que dice ``nadie tendrá \GC{}'' acierta en el 96.5\,\% de los casos y no sirve para nada.
+\end{decision}
+
+\textbf{Métricas.} La principal es la \textbf{PR-AUC}, recomendada para eventos raros, en la que el azar obtiene 0.035 \cite{saito2015}. Las \textbf{de negocio} son el recall y la precisión en el top 10, 20 y 30\,\%. Además revisamos la ROC-AUC, la \textbf{calibración} (si el modelo dice 12\,\%, ¿ocurre el 12\,\%?), \textbf{conformal prediction} y el desempeño \textbf{por grupo}, que es un tema de equidad.
+
+\begin{decision}{Decisión: el factor de expansión solo se usa al evaluar}
+\textbf{No se usa al entrenar:} las variables con las que se diseñó el muestreo ya están en el modelo, y los pesos harían que unos cuantos hogares dominaran el ajuste \cite{kish1965}. Probamos entrenar con pesos y el resultado empeora (0.122 frente a 0.127). \textbf{Sí se usa al evaluar:} el ``top 20\,\%'' tiene que ser el 20\,\% de los hogares de México, no de los registros de la encuesta.
+\end{decision}
+
+Los intervalos de confianza en prueba se calcularon con \emph{bootstrap}, remuestreando UPM completas.
+
+% ---------------------------------------------------------------------------
+\section{Resultados}
+% ---------------------------------------------------------------------------
+
+\begin{ideaclave}
+La regresión logística ordena a los hogares unas tres veces mejor que el azar. Con el 20\,\% del presupuesto alcanza al 56\,\% de los casos.
+\end{ideaclave}
+
+\subsection{Comparación de modelos}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{cv_modelos.png}
+\caption{\textbf{Validación cruzada.} PR-AUC de cada modelo en las 5 particiones (puntos) y su promedio (raya). Todos superan con claridad a la referencia, y las diferencias entre la logística, el boosting y el random forest son menores que la variación entre particiones.}
+\label{fig:cv}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Desempeño en el conjunto de prueba, ponderado con el factor de expansión. En negritas, el modelo elegido.}
+\label{tab:resultados}
+\small
+\begin{tabular}{l c c c c}
+\toprule
+Modelo & PR-AUC & Veces el azar & ROC-AUC & Brier \\
+\midrule
+Referencia & 0.034 & 1.0 & 0.500 & 0.033 \\
+\textbf{Regresión logística} & \textbf{0.111} & \textbf{3.2} & \textbf{0.752} & \textbf{0.032} \\
+Árbol de decisión & 0.096 & 2.8 & 0.719 & 0.191 \\
+Random forest & 0.104 & 3.0 & 0.730 & 0.114 \\
+Boosting & 0.109 & 3.2 & 0.741 & 0.175 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La logística tiene la mejor PR-AUC y es la única con un Brier menor que el de la referencia, es decir, la única con probabilidades confiables (Tabla~\ref{tab:resultados}). Los modelos de árboles con pesos balanceados inflan el riesgo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{curva_pr_test.png}
+\caption{\textbf{Curvas de precisión contra recall} en prueba, ponderadas. La logística y el boosting casi se enciman. Al inicio de la lista (recall bajo), uno de cada cuatro o cinco hogares cae en \GC{}. La línea punteada es el azar.}
+\label{fig:pr}
+\end{figure}
+
+\subsection{Lo que significa para un programa}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{recall_topk.png}
+\caption{\textbf{Cobertura según el presupuesto.} Porcentaje de los hogares con \GC{} del país que se alcanzan al atender al 10, 20 y 30\,\% de mayor riesgo (prueba, ponderado). Las rayas punteadas muestran lo que se lograría al azar.}
+\label{fig:topk}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{La regresión logística traducida a un programa nacional (38.8 millones de hogares).}
+\label{tab:topk}
+\small
+\begin{tabular}{l c c c}
+\toprule
+Cobertura del programa & Top 10\,\% & Top 20\,\% & Top 30\,\% \\
+\midrule
+Hogares atendidos (millones) & 3.9 & 7.8 & 11.6 \\
+Casos de \GC{} alcanzados (recall) & 33\,\% & 56\,\% & 66\,\% \\
+Atendidos que sí tienen \GC{} (precisión) & 11.2\,\% & 9.5\,\% & 7.5\,\% \\
+Mejora sobre el azar & 3.3$\times$ & 2.8$\times$ & 2.2$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Un programa más grande alcanza a más casos, pero cada hogar adicional tiene menos riesgo (Tabla~\ref{tab:topk}). El corte óptimo depende de cuánto cuesta atender a un hogar y de cuánto cuesta dejar fuera a uno que caerá en \GC{}.
+
+\subsection{Probabilidades confiables y nivel de certeza}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{calibracion_test.png}
+\caption{\textbf{Calibración} de la logística en prueba. Cada punto es un decil de probabilidad predicha. Como los puntos siguen la diagonal, el modelo no exagera ni subestima el riesgo, y sus probabilidades se pueden sumar, por ejemplo, para estimar cuántos casos habrá en un municipio.}
+\label{fig:calibracion}
+\end{figure}
+
+\label{sec:conformal}
+Con \emph{conformal prediction} \cite{vovk2005,angelopoulos2021}, cada hogar recibe un conjunto de etiquetas que contiene la etiqueta real en al menos el 90\,\% de los casos. Usamos la versión por clase (Mondrian): con un solo umbral la garantía se cumple, pero de forma inútil, porque falla en el 100\,\% de los hogares con \GC{}. Con Mondrian, la cobertura de esos hogares es de 89.9\,\%.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{conformal.png}
+\caption{\textbf{Cómo se reparten los hogares según la certeza del modelo} (conformal Mondrian al 90\,\%, prueba, ponderado). El 10\,\% con $\{1\}$ es la prioridad clara, el 53\,\% con $\{0,1\}$ necesita verificación y el 37\,\% con $\{0\}$ puede ir al final de la lista con confianza.}
+\label{fig:conformal}
+\end{figure}
+
+% ---------------------------------------------------------------------------
+\section{Interpretación}
+% ---------------------------------------------------------------------------
+
+\begin{ideaclave}
+El modelo sencillo gana porque el límite está en la información, no en el algoritmo. Lo que más pesa es el tamaño del hogar, la entidad, la edad del jefe, la afiliación y la discapacidad.
+\end{ideaclave}
+
+\textbf{¿Por qué gana la logística?} Random forest y boosting no le ganan, lo que indica que la relación entre las variables y el riesgo es casi aditiva. Para la operación es una buena noticia: la logística es fácil de explicar y de auditar, y se puede implementar incluso en una hoja de cálculo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{importancia_logistica.png}
+\caption{\textbf{Qué mira el modelo.} Importancia por permutación de las 10 variables principales: cuánto cae la PR-AUC en prueba al desordenar cada una \cite{breiman2001}. La importancia no implica causalidad. La entidad, por ejemplo, resume factores que no observamos directamente, como la oferta de servicios de salud o la distancia a un hospital \cite{saenz2021}.}
+\label{fig:importancia}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{base_vs_poblacion.png}
+\caption{\textbf{El valor de preguntar por afiliación y discapacidad.} Recall en el top 20\,\% con y sin las variables de la tabla de personas (prueba, ponderado). Los intervalos son de \emph{bootstrap} por UPM. La mejora es de 15 puntos en lo urbano; en lo rural no es significativa, porque la localidad y el estrato ya capturan ese riesgo.}
+\label{fig:basepob}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{recall_grupos.png}
+\caption{\textbf{¿Funciona igual para todos?} Porcentaje de los hogares con \GC{} de cada grupo que quedan dentro del top 20\,\% nacional (prueba, ponderado). El modelo detecta al 71\,\% de los casos rurales, pero solo al 47\,\% de los urbanos. Como la mayoría de los casos son urbanos, ahí está la mayor parte de los que se escapan, probablemente por eventos individuales (una cirugía, un accidente) que no se ven en las características del hogar.}
+\label{fig:grupos}
+\end{figure}
+
+\label{sec:sensibilidad}
+\textbf{Robustez.} Repetimos la validación cruzada cambiando una decisión a la vez (Fig.~\ref{fig:sensibilidad}; detalle en la Tabla~\ref{tab:sensibilidad} del anexo). Con otras definiciones de \GC{}, el modelo sigue siendo de 3 a 4 veces mejor que el azar.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{sensibilidad.png}
+\caption{\textbf{Qué mueve el desempeño.} PR-AUC en validación cruzada al cambiar una decisión a la vez frente al modelo elegido (línea azul). Quitar información (la entidad, la discapacidad o los datos de personas) es lo que más daña. Cambiar la forma de entrenar mueve poco, y separar las particiones al azar en lugar de por UPM no muestra optimismo.}
+\label{fig:sensibilidad}
+\end{figure}
+
+% ---------------------------------------------------------------------------
+\section{Conclusiones y recomendaciones}
+% ---------------------------------------------------------------------------
+
+\begin{enumerate}
+  \item \textbf{El riesgo es predecible en parte.} Con datos fáciles de levantar, atender al 20\,\% de mayor riesgo alcanza al 56\,\% de los casos, frente al 20\,\% que se alcanzaría al azar.
+  \item \textbf{Lo sencillo basta.} La logística iguala a los modelos complejos y tiene probabilidades confiables.
+  \item \textbf{La información importa más que el algoritmo.} Preguntar por afiliación y discapacidad ayudó más que cualquier ajuste del modelo.
+  \item \textbf{El modelo prioriza, no diagnostica.} Uno de cada diez hogares priorizados cae en \GC{}.
+  \item \textbf{Las ciudades son el punto ciego.}
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\caption{Recomendaciones para una institución que quiera usar el modelo.}
+\label{tab:recomendaciones}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.6cm} X}
+\toprule
+Recomendación & Por qué \\
+\midrule
+Usarlo como primer filtro & Alcanza entre 2.2 y 3.3 veces más casos que el azar con el mismo presupuesto (Tabla~\ref{tab:topk}). \\
+Fijar el corte según el presupuesto & No hay un corte universal: al ampliar la cobertura, el recall sube y la precisión baja. \\
+Atender primero a los $\{1\}$ y verificar a los $\{0,1\}$ & Conformal separa los casos claros de los dudosos (Fig.~\ref{fig:conformal}). \\
+Preguntar siempre por afiliación y discapacidad & Son preguntas baratas y suman 15 puntos de cobertura urbana (Fig.~\ref{fig:basepob}). \\
+Reforzar la estrategia urbana & Ahí está el 65\,\% de los casos; por ejemplo, con alertas de hospitales cuando ocurre el evento. \\
+Ofrecer un seguro de gastos mayores & El \GC{} viene de hospitalizaciones (Fig.~\ref{fig:composicion}). \\
+No invertir más en afinar algoritmos & Cambiar el modelo movió la PR-AUC menos de 0.01. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\section{Limitaciones y extensiones}
+% ---------------------------------------------------------------------------
+
+\textbf{Limitaciones.}
+\begin{itemize}
+  \item \textbf{Es un solo trimestre:} el modelo encuentra hogares que se parecen a los que tuvieron \GC{}, pero no pronostica el siguiente trimestre.
+  \item \textbf{La discapacidad puede estar contaminada:} se pregunta en la misma entrevista que el gasto, así que una enfermedad reciente puede reportarse como ``dificultad''.
+  \item \textbf{La garantía de conformal es un promedio:} no se cumple necesariamente en cada subgrupo.
+  \item \textbf{Quedan fuera hogares vulnerables:} los 3\,417 hogares sin capacidad de pago positiva no están en el modelo principal.
+  \item \textbf{Las relaciones son de asociación, no de causa:} las variables importantes no dicen qué intervención reduce el riesgo.
+\end{itemize}
+
+\textbf{Extensiones.} Proponemos (1) un modelo o un umbral conformal específico para lo urbano; (2) sumar ediciones anteriores de la ENIGH, ya que el desempeño sigue subiendo con más datos (Fig.~\ref{fig:sensibilidad}); (3) incorporar enfermedades crónicas y uso previo de servicios (ENSANUT, registros administrativos); y (4) un piloto que compare la priorización del modelo con el criterio actual de un programa real.
+
+% ---------------------------------------------------------------------------
+% Referencias (formato IEEE)
+% ---------------------------------------------------------------------------
+\begin{thebibliography}{99}
+\addcontentsline{toc}{section}{Referencias}
+\small
+
+\bibitem{inegi2024}
+Instituto Nacional de Estadística y Geografía (INEGI), ``Encuesta Nacional de Ingresos y Gastos de los Hogares (ENIGH) 2024. Nueva serie,'' 2025. [En línea]. Disponible: \url{https://www.inegi.org.mx/programas/enigh/nc/2024/}
+
+\bibitem{inegi2024cat}
+Instituto Nacional de Estadística y Geografía (INEGI), ``Encuesta Nacional de Ingresos y Gastos de los Hogares 2024. Nueva serie. Descripción de la base de datos,'' Aguascalientes, México, 2025. [En línea]. Disponible: \url{https://www.inegi.org.mx/contenidos/programas/enigh/nc/2024/microdatos/889463924494.pdf}
+
+\bibitem{vazquez2022}
+D. Vázquez, M. Agudelo y C. Dávila, ``Gasto catastrófico en salud en México y sus factores asociados: análisis de la Encuesta Nacional de Ingresos y Gastos de los Hogares, 2018,'' en \emph{La situación demográfica de México 2022}. Ciudad de México, México: Consejo Nacional de Población, 2022, pp. 63--78.
+
+\bibitem{diaz2017}
+E. Díaz-González y J. B. Ramírez-García, ``Gastos catastróficos en salud, transferencias gubernamentales y remesas en México,'' \emph{Papeles de Población}, vol. 23, no. 91, pp. 65--91, 2017, doi: 10.22185/24487147.2017.91.004.
+
+\bibitem{saenz2021}
+H. M. Sáenz Vela y Á. M. Guzmán Giraldo, ``Gasto catastrófico y utilización de servicios de salud, México 2018,'' \emph{Revista de Economía}, vol. 38, no. 97, pp. 65--87, 2021, doi: 10.33937/reveco.2021.218.
+
+\bibitem{xu2003}
+K. Xu, D. B. Evans, K. Kawabata, R. Zeramdini, J. Klavus y C. J. L. Murray, ``Household catastrophic health expenditure: a multicountry analysis,'' \emph{The Lancet}, vol. 362, no. 9378, pp. 111--117, 2003, doi: 10.1016/S0140-6736(03)13861-5.
+
+\bibitem{kaufman2012}
+S. Kaufman, S. Rosset, C. Perlich y O. Stitelman, ``Leakage in data mining: Formulation, detection, and avoidance,'' \emph{ACM Transactions on Knowledge Discovery from Data}, vol. 6, no. 4, pp. 1--21, 2012, doi: 10.1145/2382577.2382579.
+
+\bibitem{pedregosa2011}
+F. Pedregosa \emph{et al.}, ``Scikit-learn: Machine learning in Python,'' \emph{Journal of Machine Learning Research}, vol. 12, pp. 2825--2830, 2011.
+
+\bibitem{hastie2009}
+T. Hastie, R. Tibshirani y J. Friedman, \emph{The Elements of Statistical Learning: Data Mining, Inference, and Prediction}, 2.ª ed. Nueva York, NY, EE.~UU.: Springer, 2009.
+
+\bibitem{breiman2001}
+L. Breiman, ``Random forests,'' \emph{Machine Learning}, vol. 45, no. 1, pp. 5--32, 2001, doi: 10.1023/A:1010933404324.
+
+\bibitem{friedman2001}
+J. H. Friedman, ``Greedy function approximation: A gradient boosting machine,'' \emph{The Annals of Statistics}, vol. 29, no. 5, pp. 1189--1232, 2001.
+
+\bibitem{saito2015}
+T. Saito y M. Rehmsmeier, ``The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets,'' \emph{PLoS ONE}, vol. 10, no. 3, art. e0118432, 2015, doi: 10.1371/journal.pone.0118432.
+
+\bibitem{vovk2005}
+V. Vovk, A. Gammerman y G. Shafer, \emph{Algorithmic Learning in a Random World}. Nueva York, NY, EE.~UU.: Springer, 2005.
+
+\bibitem{angelopoulos2021}
+A. N. Angelopoulos y S. Bates, ``A gentle introduction to conformal prediction and distribution-free uncertainty quantification,'' 2021, \emph{arXiv:2107.07511}.
+
+\bibitem{kish1965}
+L. Kish, \emph{Survey Sampling}. Nueva York, NY, EE.~UU.: John Wiley \& Sons, 1965.
+
+\end{thebibliography}
+
+% ---------------------------------------------------------------------------
+% Anexos
+% ---------------------------------------------------------------------------
+\clearpage
+\appendix
+\section{Anexos}
+
+\subsection{Hiperparámetros elegidos}
+
+\begin{table}[H]
+\centering
+\caption{Mejores hiperparámetros por modelo (conjunto \emph{con población}), elegidos por PR-AUC en validación cruzada de 5 particiones agrupadas por UPM.}
+\label{tab:hiper}
+\small
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+Modelo & Hiperparámetros \\
+\midrule
+Regresión logística & lasso, $C=1$, sin pesos de clase \\
+Árbol de decisión & profundidad máxima 8, hoja mínima de 200 hogares, pesos balanceados \\
+Random forest & 300 árboles, $\sqrt{p}$ variables por corte, hoja mínima de 20, pesos balanceados por muestra \\
+Boosting & tasa de aprendizaje 0.1, 15 hojas, hoja mínima de 20, sin regularización L2, pesos balanceados \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Análisis de sensibilidad}
+
+\begin{table}[H]
+\centering
+\caption{PR-AUC promedio en validación cruzada al cambiar una decisión a la vez. La referencia es la regresión logística con población (0.127); las pruebas de fuga usan boosting (referencia 0.121). Para las definiciones del \GC{} se reporta además la mejora sobre el azar, porque cambian la prevalencia.}
+\label{tab:sensibilidad}
+\small
+\begin{tabular}{l c l}
+\toprule
+Prueba & PR-AUC & Lectura \\
+\midrule
+\multicolumn{3}{l}{\emph{Información}} \\
+Solo tabla de hogares (base) & 0.109 & punto de partida \\
+Base + afiliación & 0.115 & \\
+Base + discapacidad & 0.118 & la que más aporta sola \\
+Base + composición fina & 0.111 & \\
+Base + vivienda & 0.109 & no aporta \\
+Base + las tres de personas & 0.127 & modelo elegido \\
+Quitar la entidad & 0.112 & la variable más valiosa \\
+Agregar todos los indicadores de ingreso & 0.133 & suma poco \\
+\midrule
+\multicolumn{3}{l}{\emph{Fuga de información (boosting)}} \\
++ gasto en salud & 0.565 & fuga directa \\
++ ingreso monetario en pesos & 0.141 & fuga \\
++ problema de salud reciente & 0.128 & dudosa, se excluyó \\
+\midrule
+\multicolumn{3}{l}{\emph{Modelo y entrenamiento}} \\
+$C$ entre 0.1 y 10, lasso o ridge & 0.125--0.127 & estable \\
+Pesos de clase balanceados & 0.125 & descalibra probabilidades \\
+Entrenar con factor de expansión & 0.122 & peor \\
+Entrenar solo con hogares que gastaron en salud & 0.122 & peor \\
+Particiones al azar en vez de por UPM & 0.127 & sin optimismo detectable \\
+Con 25\,\% / 50\,\% de los datos de entrenamiento & 0.118 / 0.123 & más datos ayudarían \\
+\midrule
+\multicolumn{3}{l}{\emph{Definición del \GC{} (prevalencia; veces el azar)}} \\
+Umbral 30\,\%, ingreso monetario (elegida) & 0.127 & 3.5\,\%; 3.6$\times$ \\
+Ingreso corriente en el denominador & 0.067 & 2.0\,\%; 3.3$\times$ \\
+Umbral de 20\,\% & 0.163 & 5.4\,\%; 3.0$\times$ \\
+Umbral de 40\,\% & 0.102 & 2.6\,\%; 4.0$\times$ \\
+Incluir hogares sin capacidad de pago & 0.181 & 5.5\,\%; 3.3$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reproducibilidad}
+
+Todo el análisis se puede reproducir desde el repositorio del proyecto. El entorno se instala con \texttt{uv sync}; los datos se descargan del sitio del INEGI con \texttt{src/descargar\_datos.py}; los notebooks \texttt{02\_eda}, \texttt{03\_limpieza}, \texttt{04\_modelos}, \texttt{05\_evaluacion} y \texttt{06\_sensibilidad} se ejecutan en orden; y las figuras de este reporte se generan con \texttt{reporte/generar\_figuras.py}. La semilla aleatoria es 42 en todos los pasos.
+
+\end{document}
