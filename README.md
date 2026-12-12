@@ -19,7 +19,7 @@ uv sync
 
 ### 3. Descarga de datos 
 
-Utilizaremos la ENIGH 2024, especialmente los microdatos: "Principales variables por hogar" 
+Utilizaremos la ENIGH 2024, los microdatos: "Principales variables por hogar" (`concentradohogar`), `poblacion` (afiliación, discapacidad y edades de cada persona) y `viviendas` 
 
 Es un resumen con información a nivel hogar, contiene las características de los hogares, los gastos e ingresos registrados trimestralmente. 
 
