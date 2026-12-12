@@ -1,0 +1,24 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {section}{Resumen ejecutivo}{1}{Doc-Start}%
+\contentsline {section}{\numberline {1}Introducción}{3}{section.1}%
+\contentsline {section}{\numberline {2}Problema y objetivos}{3}{section.2}%
+\contentsline {section}{\numberline {3}Fuentes de datos}{4}{section.3}%
+\contentsline {section}{\numberline {4}Análisis exploratorio}{4}{section.4}%
+\contentsline {section}{\numberline {5}Preparación de los datos}{7}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Variable objetivo}{7}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Prevención de fuga de información}{7}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Variables del modelo}{8}{subsection.5.3}%
+\contentsline {section}{\numberline {6}Metodología}{8}{section.6}%
+\contentsline {section}{\numberline {7}Evaluación y validación}{9}{section.7}%
+\contentsline {section}{\numberline {8}Resultados}{10}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Comparación de modelos}{10}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Lo que significa para un programa}{11}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}Probabilidades confiables y nivel de certeza}{12}{subsection.8.3}%
+\contentsline {section}{\numberline {9}Interpretación}{13}{section.9}%
+\contentsline {section}{\numberline {10}Conclusiones y recomendaciones}{15}{section.10}%
+\contentsline {section}{\numberline {11}Limitaciones y extensiones}{16}{section.11}%
+\contentsline {section}{Referencias}{16}{section.11}%
+\contentsline {section}{\numberline {A}Anexos}{18}{appendix.Alph1}%
+\contentsline {subsection}{\numberline {A.1}Hiperparámetros elegidos}{18}{subsection.Alph1.1}%
+\contentsline {subsection}{\numberline {A.2}Análisis de sensibilidad}{19}{subsection.Alph1.2}%
+\contentsline {subsection}{\numberline {A.3}Reproducibilidad}{19}{subsection.Alph1.3}%
