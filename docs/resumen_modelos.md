@@ -30,7 +30,7 @@ flowchart TD
     B --> C["02_eda<br/>árbol de sumas, ceros, colas, diseño muestral"]
     C --> D["03_limpieza"]
     B --> D
-    D --> D1["objetivo<br/>salud / (ingreso monetario − alimentos) > 30%"]
+    D --> D1["objetivo<br/>salud / (ingreso monetario − alimentos) >= 30%"]
     D --> D2["variables por hogar<br/>concentrado + personas agregadas + vivienda"]
     D --> D3["catálogo de grupos<br/>seguras · prohibidas · objetivo · diseño"]
     D --> D4["partición agrupada por UPM<br/>60% train · 20% calibración · 20% test"]
@@ -75,7 +75,7 @@ Dos reglas atraviesan todo el pipeline:
 
 ## 2. Cómo los tratamos y por qué
 
-**Objetivo.** `gasto_catastrofico` = 1 si `salud / (ingreso monetario - ali_dentro) > 30%`.
+**Objetivo.** `gasto_catastrofico` = 1 si `salud / (ingreso monetario - ali_dentro) >= 30%`.
 - Es la metodología de la OMS (Xu) que usa Vázquez: el gasto en salud contra la *capacidad de pago*, lo que queda después de comer. Un hogar pobre no puede dejar de comer para pagar al doctor
 - Ingreso monetario y no `ing_cor` porque la renta imputada y lo recibido en especie no sirven para pagar. Así queda dinero contra dinero
 - Los 3,417 hogares con ingreso disponible <= 0 quedan fuera: la división no está definida. La versión `gasto_catastrofico_incl` los cuenta como GC si gastaron algo en salud (1,957), y se usa para ver si cambia el resultado

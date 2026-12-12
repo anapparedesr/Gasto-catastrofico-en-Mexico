@@ -219,7 +219,7 @@ gc = d["gasto_catastrofico"] == 1
 
 
 # ---------------------------------------------------------------------------
-# 6. Hogar típico con y sin GC: cuánto se come la salud de la capacidad de pago
+# 6. Hogar típico con y sin GC: cuánto se come la salud del ingreso disponible
 # ---------------------------------------------------------------------------
 tipicos = [("Hogar típico\ncon GC", d.loc[gc, "ing_disponible"].median(), d.loc[gc, "salud"].median()),
            ("Hogar típico sin GC\nque gastó en salud",
@@ -230,7 +230,7 @@ for i, (n, cap, sal) in enumerate(tipicos[::-1]):
     ax.barh(i, cap / 1000, color="#dbe6f3", height=0.55)
     ax.barh(i, sal / 1000, color=NARANJA, height=0.55)
     ax.plot([0.3 * cap / 1000] * 2, [i - 0.36, i + 0.36], color=TEXTO, lw=1.3)
-    ax.text(cap / 1000 + 0.6, i, f"capacidad de pago ${cap / 1000:,.1f} mil", va="center",
+    ax.text(cap / 1000 + 0.6, i, f"ingreso disponible ${cap / 1000:,.1f} mil", va="center",
             fontsize=8.5, color=TEXTO)
     ax.text(sal / 1000 + 0.4, i - 0.42, f"salud ${sal / 1000:,.1f} mil ({100 * sal / cap:.0f}%)",
             va="center", fontsize=8.5, color=NARANJA)
@@ -341,7 +341,7 @@ guardar(fig, "tamano_edad.png")
 # 11. Validación cruzada: PR-AUC por partición
 # ---------------------------------------------------------------------------
 cv = pd.read_csv(OUT / "modelos_cv.csv").query("conjunto == 'con_poblacion'")
-orden_m = [("dummy", "Referencia"), ("arbol", "Árbol"), ("random_forest", "Random forest"),
+orden_m = [("dummy", "Azar"), ("arbol", "Árbol"), ("random_forest", "Random forest"),
            ("boosting", "Boosting"), ("logistica", "Logística")]
 fig, ax = plt.subplots(figsize=(6.4, 2.6))
 for i, (m, n) in enumerate(orden_m):

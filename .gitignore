@@ -231,3 +231,7 @@ data/interim/
 *.csv
 *.dbf
 *.parquet
+
+reporte/*.aux
+reporte/*.out
+reporte/*.toc

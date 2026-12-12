@@ -90,9 +90,9 @@
 \vspace{3cm}
 {\color{marino}\rule{0.75\textwidth}{0.8pt}\par}
 \vspace{0.6cm}
-{\fontsize{24}{30}\selectfont\bfseries\color{marino}¿A quién llegar primero?\par}
+{\fontsize{24}{30}\selectfont\bfseries\color{marino}Hogares en riesgo:\\¿a cuáles proteger primero?\par}
 \vspace{0.4cm}
-{\Large Un modelo para priorizar hogares en riesgo de\\gasto catastrófico en salud en México\par}
+{\Large Un modelo de aprendizaje de máquina para priorizar\\la protección contra el gasto catastrófico en salud en México\par}
 \vspace{0.6cm}
 {\color{marino}\rule{0.75\textwidth}{0.8pt}\par}
 \vspace{2.2cm}
@@ -101,8 +101,8 @@
 {\large
 Ana P. Paredes\\
 Paulina Garza\\
-Felipe\\
-Andrea\par}
+Felipe Castro\\
+Andrea Arredondo\par}
 \vfill
 {\small Repositorio: \url{https://github.com/anapparedesr/Gasto-catastrofico-en-Mexico}\par}
 \vspace{0.3cm}
@@ -115,24 +115,29 @@ Andrea\par}
 \section*{Resumen ejecutivo}
 \addcontentsline{toc}{section}{Resumen ejecutivo}
 
-Cada trimestre, \textbf{1.26 millones de hogares} en México (3.4\,\%) gastan en salud más del 30\,\% de lo que les queda después de comer. A esto se le llama \emph{gasto catastrófico en salud} (\GC{}). Un programa de protección financiera no puede llegar a todos a la vez: necesita saber \textbf{a quién atender primero}.
+\textbf{Introducción.} En México, buena parte del gasto en salud sale directamente del bolsillo de los hogares (40.7\,\% en 2020 \cite{vazquez2022}). Cuando ese gasto es igual o superior al 30\,\% del ingreso disponible del hogar (su ingreso monetario menos lo que gasta en comer en casa), hablamos de \emph{gasto catastrófico en salud} (\GC{}). Con nuestra definición afectó a \textbf{1.26 millones de hogares} en 2024 (3.4\,\%). Un programa de protección financiera no puede llegar a todos a la vez: necesita saber \textbf{a quién atender primero}.
 
-Construimos un modelo que ordena a los hogares por riesgo \textbf{sin preguntarles cuánto ganan ni cuánto gastan}. Solo usa datos fáciles de levantar, como el tamaño del hogar, la edad del jefe o jefa, la entidad, la afiliación a servicios de salud y si hay alguien con discapacidad. Los datos son de la ENIGH 2024 \cite{inegi2024}.
+\textbf{Objetivo.} Construir un modelo que ordene a los hogares por su riesgo de \GC{} \textbf{sin preguntarles cuánto ganan ni cuánto gastan}, solo con datos fáciles de levantar, para decidir a quién atender primero con un presupuesto limitado.
+
+\textbf{Metodología.} Usamos la ENIGH 2024 \cite{inegi2024}: 91\,414 hogares, de los que se modelan 87\,997 con ingreso disponible positivo. Partimos de un \emph{baseline} sencillo (azar, una regla de tres criterios y una regresión logística con las variables del hogar) y lo comparamos con cuatro modelos candidatos (logística, árbol, random forest y boosting), probados con y sin información de las personas del hogar (afiliación, discapacidad y composición). Separamos la muestra por zonas completas (60/20/20 por UPM) y evaluamos en un conjunto de prueba, ponderado por el factor de expansión, con la PR-AUC y con la \emph{cobertura}: el porcentaje de hogares con \GC{} que se alcanzan al atender al 10, 20 o 30\,\% de mayor riesgo.
+
+\textbf{Resultados.}
 
 \begin{tcbraster}[raster columns=3,raster equal height,raster column skip=8pt]
 \kpi{56\,\%}{de los hogares con \GC{} están en el 20\,\% que el modelo marca como más riesgoso}
 \kpi{2.8$\times$}{más casos por hogar atendido que eligiendo al azar}
-\kpi{+15 pts}{de cobertura urbana al preguntar por afiliación y discapacidad}
+\kpi{+10 pts}{de cobertura al sumar afiliación y discapacidad a los datos del hogar}
 \end{tcbraster}
 
 \begin{itemize}
-  \item \textbf{El riesgo tiene un perfil.} Es mayor en hogares rurales, con adultos mayores, con alguna persona con discapacidad o sin seguridad social (Fig.~\ref{fig:prevalencia}).
-  \item \textbf{Lo sencillo gana.} Una regresión logística igualó o superó a random forest y boosting.
-  \item \textbf{Sirve para priorizar, no para diagnosticar.} De cada 10 hogares priorizados, uno cae en \GC{}.
-  \item \textbf{Las ciudades son el punto ciego.} Ahí vive el 65\,\% de los casos y el modelo detecta menos de la mitad.
+  \item \textbf{El riesgo tiene un perfil.} Es mayor en hogares rurales, con adultos mayores, con alguna persona con discapacidad o sin seguridad social (Fig.~\ref{fig:prevalencia}). Los hogares de una o dos personas, todas de 65 años o más, son el 8\,\% del total y concentran el 26\,\% de los casos.
+  \item \textbf{Lo sencillo gana.} Una regla de tres criterios alcanza al 37.8\,\% de los casos con el 20\,\% de los hogares, y la logística con variables del hogar al 43.8\,\%. El modelo elegido, una logística que suma información de las personas, llega al 55.6\,\% e igualó o superó a random forest y boosting.
+  \item \textbf{La información de las personas aporta.} Preguntar por afiliación y discapacidad suma unos 10 puntos de cobertura (intervalo de 4.6 a 15.1).
+  \item \textbf{Sirve para priorizar, no para diagnosticar.} De cada 10 hogares priorizados, alrededor de uno cae en \GC{}.
+  \item \textbf{Las ciudades son el punto ciego.} Ahí vive el 65\,\% de los casos y el modelo detecta al 47\,\%, frente al 71\,\% en lo rural.
 \end{itemize}
 
-\textbf{Recomendamos} usar el modelo como primer filtro, preguntar siempre por afiliación y discapacidad, y reforzar la estrategia urbana con otros mecanismos. Para mejorar, hacen falta mejores datos, no un algoritmo más complejo.
+\textbf{Conclusión.} Es posible priorizar a los hogares con datos baratos: atender al 20\,\% de mayor riesgo alcanza al 56\,\% de los casos, 2.8 veces más que al azar. Recomendamos usar el modelo como primer filtro, preguntar siempre por afiliación y discapacidad, y reforzar la estrategia urbana. Para mejorar hacen falta mejores datos, no un algoritmo más complejo. Limitaciones: un solo trimestre, y 3\,417 hogares sin ingreso disponible positivo quedan fuera y merecen un abordaje propio.
 
 \clearpage
 \tableofcontents
@@ -143,34 +148,55 @@ Construimos un modelo que ordena a los hogares por riesgo \textbf{sin preguntarl
 % ---------------------------------------------------------------------------
 
 \begin{ideaclave}
-En México, la mitad del gasto en salud lo pagan las familias de su bolsillo. Cuando ese gasto es muy grande, un problema de salud se vuelve un problema económico.
+En México, buena parte del gasto en salud sale directamente del bolsillo de los hogares, y esa carga viene creciendo. Cuando ese gasto es muy grande, un problema de salud se vuelve un problema económico.
 \end{ideaclave}
 
-En 2020, México destinó a salud el 6.2\,\% de su PIB, frente a un promedio de 9.3\,\% en la OCDE, y solo la mitad de ese gasto fue público \cite{vazquez2022}. La OMS define que un hogar tiene \textbf{gasto catastrófico} cuando su gasto de bolsillo en salud supera el 30\,\% de su \emph{capacidad de pago}, es decir, de lo que le queda después de cubrir la comida \cite{xu2003}. La Figura~\ref{fig:tipico} muestra la diferencia entre un hogar con \GC{} y uno sin \GC{}.
+En 2020, México destinó a salud el 6.2\,\% de su PIB, frente a un promedio de 9.3\,\% en la OCDE, y el 40.7\,\% de ese gasto salió del bolsillo de los hogares \cite{vazquez2022}. Entre 2018 y 2024, el gasto de bolsillo promedio por hogar pasó de 1\,135 a 1\,605 pesos trimestrales, un aumento real de 41.4\,\%. En el mismo periodo, los hogares con gasto catastrófico aumentaron 64.5\,\% frente a 2018, hasta alrededor de 1.11 millones de hogares afectados en 2024 \cite{mexevalua2025a}. Esta cifra depende de cómo se defina el ingreso disponible (Sección~\ref{sec:objetivo}).
+
+Un gasto se considera \textbf{catastrófico} cuando es igual o superior al 30\,\% de la \emph{capacidad de pago} del hogar, es decir, de lo que le queda una vez cubierta su alimentación \cite{ssa2017}. Esto no es lo mismo que gastar mucho: en 2022, el decil más rico gastó casi ocho veces más en pesos que el más pobre, pero el decil más pobre destinó 13.1\,\% de su ingreso disponible (en su definición, el que queda tras cubrir alimentación y vivienda) a salud, frente a 2.6\,\% del más rico \cite{oliva2026}. Una enfermedad no golpea igual a todos los hogares: el impacto depende de cuánta atención necesitan, de qué tan protegidos están y de cuánto margen tienen para absorber el gasto. La Figura~\ref{fig:tipico} muestra la diferencia entre un hogar con \GC{} y uno sin \GC{}.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.85\textwidth]{hogar_tipico.png}
-\caption{\textbf{Qué significa caer en \GC{}.} Mediana de la capacidad de pago (barra azul claro) y del gasto en salud (naranja) en el trimestre. La raya negra marca el 30\,\%. El hogar típico con \GC{} gastó 59\,\% de lo que tenía disponible; uno sin \GC{} que también gastó en salud usó apenas el 2\,\%.}
+\caption{\textbf{Qué significa caer en \GC{}.} Mediana del ingreso disponible (barra azul claro) y del gasto en salud (naranja) en el trimestre. La raya negra marca el 30\,\%. El hogar típico con \GC{} gastó 59\,\% de lo que tenía disponible; uno sin \GC{} que también gastó en salud usó apenas el 2\,\%.}
 \label{fig:tipico}
 \end{figure}
 
-Estudios anteriores con la ENIGH ya encontraron los factores asociados: vivir en una zona rural, pertenecer a un estrato bajo, no tener seguridad social, tener un jefe de 65 años o más o tener integrantes con discapacidad \cite{vazquez2022,diaz2017}. Esos estudios \emph{explican}. Nosotros damos el siguiente paso: \emph{¿con esos factores se puede identificar de antemano a los hogares en riesgo?}
+La literatura mexicana ha estudiado el gasto catastrófico sobre todo para identificar sus factores asociados. Díaz-González y Ramírez-García \cite{diaz2017}, con la ENIGH 2010, encuentran que los apoyos del gobierno y las remesas se asocian con mayor probabilidad de gasto catastrófico, y que el ingreso no es significativo. Vázquez et al. \cite{vazquez2022}, con la ENIGH 2018 y el mismo umbral de 30\,\% de la capacidad de pago, encuentran mayor probabilidad en hogares de estrato bajo, rurales, sin seguridad social, con adultos mayores, menores de cinco años o discapacidad. Sáenz y Guzmán \cite{saenz2021}, con la ENIGH 2018 y un umbral de 10\,\% del ingreso per cápita, encuentran que usar el servicio público al que se está afiliado reduce moderadamente la probabilidad de gasto catastrófico, con efectos similares entre quintiles de ingreso.
+
+Estos trabajos explican por qué ocurre el gasto catastrófico, pero ninguno evalúa qué tan bien puede anticiparse en hogares específicos, y ninguno usa la ENIGH 2024. Además, difieren en umbrales, años y variables, lo que dificulta convertir sus hallazgos en un perfil de riesgo común para priorizar hogares. Nosotros damos ese paso: \emph{¿con esos factores se puede identificar de antemano a los hogares en riesgo?}
 
 % ---------------------------------------------------------------------------
 \section{Problema y objetivos}
 % ---------------------------------------------------------------------------
 
+\textbf{El problema.} El gasto catastrófico en salud ocurre cuando una familia tiene que elegir entre atender una enfermedad y cubrir gastos básicos. Las familias más vulnerables recortan otros consumos esenciales, como ciertos alimentos o la educación \cite{saenz2021}, y pueden perder patrimonio o endeudarse \cite{diaz2017}. En 2024 le ocurrió a 1.11 millones de hogares mexicanos, el 2.9\,\% del total, y 287\,396 hogares (0.7\,\%) se empobrecieron por el gasto en salud: después de pagar su atención médica, ya no les alcanzó para lo mínimo indispensable \cite{mexevalua2025b}. Además, la cifra subestima el problema, porque el indicador no captura a los hogares que postergan o evitan atenderse por no poder pagarlo \cite{vazquez2022}.
+
+Por eso es un asunto de salud pública y no solo de economía familiar. La protección contra este riesgo financiero es parte de la cobertura universal y se monitorea con el indicador 3.8.2 de los Objetivos de Desarrollo Sostenible \cite{oms2024}. A escala mundial, la OMS y el Banco Mundial estimaron que, incluso antes de la pandemia, más de 500 millones de personas fueron empujadas a la pobreza extrema, o hundidas aún más en ella, por lo que pagaron de su bolsillo por servicios de salud \cite{omsbm2021}.
+
+Los recursos públicos para proteger financieramente a los hogares son limitados, así que una política de apoyo tiene que decidir a quién atender primero. Hoy esa decisión se apoya en descripciones agregadas, que dicen qué grupos tienen más gasto catastrófico pero no ayudan a identificar a cada hogar.
+
 \textbf{El problema de negocio.} Una institución con presupuesto limitado (una secretaría de salud, un programa social o una aseguradora social) quiere proteger a los hogares del \GC{} con un seguro, un apoyo económico o una visita de afiliación. Si elige al azar, solo 3 o 4 de cada 100 hogares atendidos son de los que iban a caer en \GC{}. Nosotros entregamos una \textbf{lista de hogares ordenada por riesgo}, y la pregunta que responde es: \emph{si cubro al 10, 20 o 30\,\% de los hogares, ¿a cuántos de los que caerán en \GC{} alcanzo?}
 
-\textbf{Objetivo.} Estimar la probabilidad de \GC{} de cada hogar con variables que no requieren medir su ingreso ni su gasto, y así priorizar la cobertura. Para lograrlo:
+\textbf{Objetivo general y objetivos específicos.} El objetivo general del proyecto es desarrollar un modelo predictivo que identifique a los hogares con mayor probabilidad de incurrir en gasto catastrófico en salud, entendido como un gasto de bolsillo en salud igual o superior al 30\,\% del ingreso disponible del hogar. Los objetivos específicos son:
 \begin{enumerate}
-  \item Construir la variable \GC{} con la ENIGH 2024, con la metodología de la OMS.
-  \item Comparar modelos de distinta complejidad y elegir el más adecuado.
-  \item Medir la cobertura que se logra al atender al 10, 20 y 30\,\% de los hogares.
-  \item Revisar si el modelo funciona igual en todos los grupos.
-  \item Identificar qué información vale la pena recolectar.
+  \item Construir la variable de gasto catastrófico usando la ENIGH 2024, definiendo el ingreso disponible como el ingreso monetario menos el gasto en alimentos dentro del hogar.
+  \item Entrenar y comparar modelos de clasificación, partiendo de un \emph{baseline} sencillo (azar, una regla simple y una regresión logística con las variables del hogar), usando solo características del hogar y de sus integrantes, sin ingreso ni gasto como predictores.
+  \item Evaluar qué tan bien el modelo permite priorizar hogares, midiendo cuántos de los que sí tuvieron gasto catastrófico se cubren al atender al 10\,\%, 20\,\% y 30\,\% de los hogares con mayor riesgo.
+  \item Describir qué características distinguen a los hogares con mayor riesgo, a partir del modelo y del análisis exploratorio.
+  \item Revisar si el modelo funciona igual en todos los grupos e identificar qué información adicional vale la pena recolectar.
 \end{enumerate}
+
+\textbf{Preguntas que se buscan responder.} Dado el problema anterior, el proyecto busca contestar las siguientes preguntas:
+\begin{enumerate}
+  \item ¿Es posible anticipar qué hogares mexicanos enfrentarán un gasto catastrófico en salud a partir de sus características?
+  \item ¿Qué hogares están más expuestos?
+  \item ¿Qué tan bien funciona el modelo para priorizar a los hogares de mayor riesgo, frente a elegirlos al azar?
+  \item ¿Qué aporta la información de las personas del hogar (afiliación y discapacidad) frente a usar solo sus características generales?
+  \item ¿El modelo funciona igual en hogares rurales y urbanos?
+\end{enumerate}
+
+\textbf{Justificación del uso de aprendizaje de máquina.} Los estudios previos usan modelos como logit o probit para estimar qué factores se asocian con el gasto catastrófico, sin evaluar su desempeño predictivo fuera de muestra. Este proyecto tiene un objetivo distinto: predecir en hogares que el modelo no ha visto y usar esa predicción para ordenarlos por riesgo y decidir a quiénes apoyar primero. Para eso se justifica el aprendizaje de máquina, que permite evaluar el desempeño fuera de muestra y capturar relaciones no lineales e interacciones entre muchas características sin especificarlas de antemano. El desempeño se mide con la PR-AUC, adecuada para eventos raros, y con una métrica de política: la cobertura de casos al atender a una fracción de hogares. El modelo predice y prioriza; no pretende establecer causas.
 
 \textbf{Tres decisiones de diseño:}
 \begin{itemize}
@@ -183,7 +209,9 @@ Estudios anteriores con la ENIGH ya encontraron los factores asociados: vivir en
 \section{Fuentes de datos}
 % ---------------------------------------------------------------------------
 
-Usamos la \textbf{ENIGH 2024} del INEGI \cite{inegi2024,inegi2024cat}, que es representativa del país, de cada entidad y de cada tamaño de localidad.
+\textbf{La encuesta.} La fuente de información es la Encuesta Nacional de Ingresos y Gastos de los Hogares (ENIGH) 2024, en su Nueva Serie, que levanta el INEGI \cite{inegi2024,inegi2024cat}. Es una encuesta probabilística, estratificada y por conglomerados, con selección en dos etapas: la unidad última de selección es la vivienda y la unidad de observación es el hogar. El levantamiento se realizó del 21 de agosto al 28 de noviembre de 2024, con una muestra de 105\,718 viviendas, y en 85.5\,\% de los casos se obtuvo una entrevista completa. La encuesta es representativa a nivel nacional, por entidad federativa y por ámbito urbano y rural.
+
+\textbf{Tablas utilizadas.} La fuente principal es la tabla \texttt{concentradohogar}, que resume, para cada hogar, las variables que el INEGI construye a partir de las demás tablas de la encuesta (viviendas, hogares, población, ingresos, gastos y trabajos) y con las que genera sus principales tabulados. Contiene ingresos y gastos trimestrales por rubro, así como características del hogar y de su jefe o jefa, lo que permite construir la variable objetivo y los predictores del hogar a partir de una sola tabla. La unidad de análisis es el hogar, identificado con la combinación del folio de vivienda y el folio de hogar, porque una misma vivienda puede albergar más de un hogar. La base contiene 91\,414 hogares, y toda estadística poblacional se calcula con el factor de expansión que provee el INEGI. Como el concentrado no incluye la afiliación a servicios de salud ni la discapacidad de los integrantes, lo complementamos con la tabla de personas (\texttt{poblacion}). La Tabla~\ref{tab:fuentes} resume lo que aporta cada tabla.
 
 \begin{table}[H]
 \centering
@@ -196,17 +224,51 @@ Tabla & Unidad & Qué aporta \\
 \midrule
 \texttt{concentradohogar} & hogar (91\,414) & Ingresos y gastos del trimestre, composición del hogar, datos del jefe o jefa, ubicación y estrato. \\
 \texttt{poblacion} & persona & Afiliación a servicios de salud, discapacidad, edad y sexo. \\
-\texttt{viviendas} & vivienda & Materiales, servicios y equipamiento. \\
+\texttt{viviendas} & vivienda & Materiales, servicios y equipamiento. La probamos, pero no aportó información nueva (Sección~\ref{sec:sensibilidad}). \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Tres características de la encuesta influyen en todo el análisis:
+La tabla de personas se lleva a nivel hogar. Se excluye a las trabajadoras y trabajadores domésticos y a los huéspedes, que el concentrado no cuenta como integrantes, y se verifica que en los 91\,414 hogares el número de personas coincida con el total de integrantes del concentrado.
+
+Dos características del diseño de la encuesta influyen en todo el análisis:
 \begin{itemize}
   \item \textbf{Tiene pesos:} cada hogar representa a entre 4 y 7\,127 hogares del país. Lo rural está sobrerrepresentado: es el 39\,\% de la muestra, pero solo el 20\,\% del país.
   \item \textbf{Viene en grupos de vecinos:} hay 10\,569 zonas de muestreo (UPM), y los hogares de una misma zona se parecen mucho.
-  \item \textbf{Es un solo trimestre:} el gasto y las características del hogar se miden en la misma entrevista.
 \end{itemize}
+
+\textbf{Variables.} Las variables clave son el gasto trimestral en salud del hogar, el ingreso corriente y el gasto en alimentos dentro del hogar, con las que se construye la variable objetivo (Sección~\ref{sec:objetivo}). El concentrado contiene 126 variables, que se agrupan según su papel en el análisis (Tabla~\ref{tab:tipos}): una parte son los insumos de la variable objetivo, otra son identificadores y variables de diseño muestral. De las 126, 16 describen la localidad, el nivel socioeconómico, la composición del hogar y a su jefe o jefa, y son las candidatas a predictoras del hogar. A ellas se suman las variables construidas con la tabla de personas (Sección~\ref{sec:variables}).
+
+\begin{table}[H]
+\centering
+\caption{Tipos de variables en \texttt{concentradohogar}, según el catálogo del INEGI.}
+\label{tab:tipos}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm} X >{\raggedright\arraybackslash}p{4.6cm} r}
+\toprule
+Tipo de información & Qué describe & Ejemplos & Núm. \\
+\midrule
+Identificación y diseño muestral & Cómo se localiza cada hogar dentro de la muestra y cuánta población representa & \texttt{folioviv}, \texttt{foliohog}, \texttt{upm}, \texttt{est\_dis}, \texttt{factor} & 6 \\
+Características del hogar y de su jefe o jefa & Dónde vive el hogar, su nivel socioeconómico, su composición por edad y sexo, y quién lo encabeza & \texttt{tam\_loc}, \texttt{edad\_jefe}, \texttt{educa\_jefe}, \texttt{p65mas}, \texttt{ocupados} & 16 \\
+Ingreso corriente & El ingreso total del hogar y su desglose por fuente: trabajo, negocios, rentas, transferencias, alquiler estimado y otros & \texttt{ing\_cor}, \texttt{sueldos}, \texttt{negocio}, \texttt{jubilacion}, \texttt{remesas}, \texttt{estim\_alqu} & 34 \\
+Gasto corriente monetario & El gasto total y su desglose por rubro: alimentos y bebidas, vestido y calzado, vivienda y servicios, enseres del hogar, salud, transporte y comunicaciones, educación y esparcimiento, cuidados personales y otros & \texttt{gasto\_mon}, \texttt{ali\_dentro}, \texttt{vivienda}, \texttt{salud}, \texttt{transporte}, \texttt{educacion} & 52 \\
+Percepciones y erogaciones financieras y de capital & Movimientos de dinero que no son ingreso ni gasto corriente: retiro de inversiones, préstamos, ahorro, pago de deudas y de tarjetas, entre otros & \texttt{retiro\_inv}, \texttt{prestamos}, \texttt{deposito}, \texttt{pago\_tarje}, \texttt{deudas} & 17 \\
+Referencia & Salario mínimo general vigente & \texttt{smg} & 1 \\
+\midrule
+\multicolumn{3}{l}{Total} & 126 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Calidad de los datos.} La base contiene 91\,414 hogares y 126 variables. No hay hogares duplicados (cada combinación de folio de vivienda y folio de hogar aparece una sola vez), tampoco hay filas repetidas, y no hay valores nulos ni celdas vacías en ninguna variable, por lo que no fue necesario imputar ni eliminar registros por datos faltantes. El factor de expansión es positivo en todos los casos y la composición del hogar es consistente: el total de integrantes coincide con la suma de hombres y mujeres y con la suma de mayores y menores.
+
+Ninguna de las variables de ingreso y gasto que componen la variable objetivo tiene valores negativos, y todos los hogares reportan ingreso corriente positivo. El 38\,\% de los hogares no reporta gasto en salud en el trimestre y el 1\,\% no reporta gasto en alimentos dentro del hogar. Los componentes no monetarios del ingreso valen cero en la mayoría de los hogares (entre 68.7 y 81.9\,\% en remuneraciones en especie, transferencias en especie y transferencias institucionales, y 13.8\,\% en alquiler estimado), lo que es consistente con que solo algunos hogares perciben esos conceptos.
+
+Las distribuciones tienen colas largas (hay hogares con ingresos de hasta 17 millones de pesos), pero no parecen errores de captura. Además, los totales de la ENIGH son la suma exacta de sus partes, lo que facilita la fuga de información (Sección~\ref{sec:fuga}).
+
+La principal inconsistencia es que 3\,417 hogares (3.7\,\%) tienen un ingreso disponible menor o igual a cero: su ingreso monetario (ingreso corriente sin sus componentes no monetarios) es menor o igual a su gasto en alimentos dentro del hogar. Para estos hogares la razón entre el gasto en salud y el ingreso disponible no está definida; su tratamiento se explica en la Sección~\ref{sec:objetivo}.
+
+\textbf{Limitaciones de la fuente.} La ENIGH es un corte transversal: ofrece una fotografía de 2024 y no permite observar la trayectoria de un hogar. Por eso el modelo identifica perfiles de riesgo en un momento dado; no pronostica qué le pasará después a un mismo hogar. El gasto es el realizado durante un trimestre, de modo que un hogar con necesidades de salud recurrentes pudo no gastar en ese periodo, y otro con un evento puntual pudo concentrar ahí un gasto excepcional: la clasificación puede errar en ambos sentidos. Además, la encuesta registra gasto y no necesidad, así que los hogares que renuncian a atenderse por falta de recursos no se identifican como casos de gasto catastrófico. Por último, la ENIGH no está diseñada para estudiar la utilización de servicios de salud.
 
 % ---------------------------------------------------------------------------
 \section{Análisis exploratorio}
@@ -216,9 +278,9 @@ Tres características de la encuesta influyen en todo el análisis:
 El \GC{} es poco común (3.5\,\% de la muestra), viene de eventos grandes y se concentra en perfiles que se pueden reconocer sin preguntar el ingreso.
 \end{ideaclave}
 
-\textbf{Calidad de los datos.} No hay nulos ni duplicados. Muchos montos valen cero, lo que significa ``no gastó'', no que falte el dato. Las colas son largas (hay ingresos de hasta 17 millones), pero no parecen errores. Todos los totales son la suma exacta de sus partes, lo que facilita la fuga de información (Sección~\ref{sec:fuga}).
+\textbf{¿Quién cae en \GC{}?} Hay 3\,086 hogares con \GC{} en la muestra, que equivalen a 1.26 millones de hogares en el país (México Evalúa reporta 1.11 millones \cite{mexevalua2025a}; la diferencia depende de cómo se defina el ingreso disponible, Sección~\ref{sec:objetivo}). El riesgo es entre dos y tres veces mayor en ciertos perfiles (Fig.~\ref{fig:prevalencia}) y aumenta en los hogares pequeños y con jefes mayores (Fig.~\ref{fig:tamedad}). Los hogares con algún adulto de 65 años o más son el 26\,\% del total, pero concentran el 49\,\% de los casos. Los de una o dos personas, todas de 65 años o más, son el 8\,\% de los hogares y el 26\,\% de los casos, con una tasa de \GC{} de 10.5\,\%, tres veces el promedio nacional.
 
-\textbf{¿Quién cae en \GC{}?} Hay 3\,086 hogares con \GC{} en la muestra, que equivalen a 1.26 millones de hogares en el país. El riesgo es entre dos y tres veces mayor en ciertos perfiles (Fig.~\ref{fig:prevalencia}) y aumenta en los hogares pequeños y con jefes mayores (Fig.~\ref{fig:tamedad}). Probablemente se trata de adultos mayores que viven solos o en pareja.
+\textbf{Otros perfiles.} El riesgo también sube cuando baja la escolaridad del jefe o jefa: la tasa es de 7.8\,\% en el nivel de instrucción más bajo, frente a entre 2 y 3\,\% en los niveles más altos. Por tamaño de localidad, va de 2.2\,\% en las más grandes a 6.0\,\% en las rurales, y es algo mayor en hogares con jefatura femenina (3.9\,\%) que masculina (3.1\,\%).
 
 \begin{figure}[H]
 \centering
@@ -248,7 +310,7 @@ El \GC{} es poco común (3.5\,\% de la muestra), viene de eventos grandes y se c
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.8\textwidth]{composicion_salud.png}
-\caption{\textbf{En qué se va el dinero.} Composición del gasto de bolsillo en salud, ponderada. En los hogares con \GC{}, la mitad del gasto es hospitalización; en los demás, lo que más pesa son las medicinas. El \GC{} se parece más a un choque que a un gasto crónico, así que un seguro de gastos mayores encaja mejor que un apoyo para medicinas.}
+\caption{\textbf{En qué se va el dinero.} Composición del gasto de bolsillo en salud, ponderada. En los hogares con \GC{}, la mitad del gasto es hospitalización; en los demás, lo que más pesa son las medicinas. Esto sugiere que el \GC{} viene más de un choque que de un gasto crónico, y que un seguro de gastos mayores podría encajar mejor que un apoyo para medicinas, pero habría que probarlo: observamos un solo trimestre.}
 \label{fig:composicion}
 \end{figure}
 
@@ -266,31 +328,48 @@ El \GC{} es poco común (3.5\,\% de la muestra), viene de eventos grandes y se c
 \subsection{Variable objetivo}
 \label{sec:objetivo}
 
-Seguimos la metodología de la OMS \cite{xu2003}, en la versión de Vázquez et al. \cite{vazquez2022}:
-\begin{align*}
-\text{capacidad de pago} &= \text{ingreso monetario} - \text{alimentos dentro del hogar},\\
-\text{GC} &= 1 \quad\text{si}\quad \frac{\text{gasto de bolsillo en salud}}{\text{capacidad de pago}} > 0.30.
-\end{align*}
+El gasto catastrófico en salud ocurre cuando el gasto de bolsillo en salud es igual o superior al 30\,\% de la capacidad de pago del hogar, que se entiende como sus ingresos efectivos una vez deducido el gasto en alimentación \cite{vazquez2022}. El concepto viene de la metodología de la OMS \cite{xu2003}, que usa un umbral de 40\,\%; en México se usa 30\,\%. Con la ENIGH 2024 operacionalizamos la capacidad de pago como el \emph{ingreso disponible}:
+
+\begin{table}[H]
+\centering
+\caption{Construcción del ingreso disponible.}
+\label{tab:ingreso}
+\small
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+Ingreso monetario & \texttt{ing\_cor} $-$ (\texttt{estim\_alqu} $+$ \texttt{remu\_espec} $+$ \texttt{transf\_hog} $+$ \texttt{trans\_inst}). \\
+Ingreso disponible & Ingreso monetario $-$ \texttt{ali\_dentro} (alimentos dentro del hogar, incluye bebidas). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Los cuatro conceptos que se restan del ingreso corriente son sus componentes no monetarios: la estimación del alquiler, las remuneraciones en especie y las transferencias de otros hogares y de instituciones. El gasto de bolsillo en salud es la variable \texttt{salud}: atención ambulatoria y otros servicios, atención hospitalaria, medicamentos y productos sanitarios. La variable objetivo es entonces
+\[
+\text{GC} = 1 \quad\text{si}\quad \frac{\text{gasto de bolsillo en salud}}{\text{ingreso disponible}} \geq 0.30.
+\]
 
 \begin{decision}{Decisión: ingreso monetario, no ingreso corriente}
-El ingreso corriente incluye cosas que no son dinero, como la renta imputada de quien vive en casa propia o los pagos en especie: alrededor del 17\,\% del total. Con una renta imputada no se puede pagar un hospital. Como consecuencia, la prevalencia que obtenemos (3.4\,\%) es mayor que el 2.5\,\% de la literatura.
+El ingreso corriente incluye cosas que no son dinero, como la renta imputada de quien vive en casa propia o los pagos en especie: alrededor del 17\,\% del ingreso corriente total del país (19\,\% en el hogar promedio). Con una renta imputada no se puede pagar un hospital. Si se usara el ingreso corriente, el denominador se inflaría y la prevalencia bajaría de 3.5\,\% a 2.0\,\% (Sección~\ref{sec:sensibilidad}).
 \end{decision}
 
-Excluimos a los 3\,417 hogares cuyo gasto en comida es igual o mayor que su ingreso monetario, porque para ellos la razón no está definida \cite{vazquez2022}. En el análisis de sensibilidad probamos incluirlos \cite{diaz2017}. Modelamos a \emph{todos} los hogares, no solo a los que gastaron en salud.
+Excluimos a los 3\,417 hogares con ingreso disponible menor o igual a cero (3.7\,\% de la muestra y 3.1\,\% de los hogares del país), porque para ellos la razón no está definida o no se puede interpretar. No son hogares sin problema: el 57\,\% de ellos sí gastó en salud. Modelamos a \emph{todos} los demás hogares, no solo a los que gastaron en salud.
+
+\textbf{Una decisión clave.} Excluir a estos hogares es una decisión importante, y la tomamos sabiendo lo que implica. Es una práctica común en la literatura, que también deja fuera a los hogares cuya razón no se puede interpretar: Vázquez et al., por ejemplo, excluyen a los que no reportaron ingresos pero sí gasto en salud y a los que gastaron en salud más de lo que ingresaron \cite{vazquez2022}. Con un ingreso disponible de cero o negativo, la razón deja de medir qué parte de lo que tiene el hogar se va en salud: queda indefinida o cambia de signo. Eso no significa que estos hogares no importen. Están en una situación extrema y merecen un abordaje distinto, con otra medida y no con este modelo. Al incluirlos en el análisis de sensibilidad, la prevalencia sube de 3.5\,\% a 5.5\,\% si se cuentan como casos los que gastaron algo en salud (Sección~\ref{sec:sensibilidad}). Por eso el modelo no debe usarse para descartarlos de un programa de protección.
 
 \subsection{Prevención de fuga de información}
 \label{sec:fuga}
 
-Hay fuga de información cuando el modelo usa datos que no tendría al momento de aplicarse, o que ya contienen la respuesta \cite{kaufman2012}. Excluimos 78 columnas: el gasto en salud y el ingreso con todos sus componentes, las formas de pagar el evento (préstamos, ahorros, venta de bienes) y el resto del gasto del trimestre, que se recorta cuando hay una emergencia.
+Hay fuga de información cuando el modelo usa datos que no tendría al momento de aplicarse, o que ya contienen la respuesta \cite{kaufman2012}. Excluimos las columnas que contienen o delatan la respuesta: el gasto en salud y el ingreso con todos sus componentes, las formas de pagar el evento (préstamos, ahorros, venta de bienes) y el resto del gasto del trimestre, que puede recortarse cuando hay una emergencia. También descartamos variables que parecen útiles y no lo son: la diabetes y la presión alta registran si a la persona le hicieron la prueba, no si está enferma, y la fecha del último problema de salud puede caer en el mismo trimestre del gasto, así que forma parte de lo que se quiere predecir (al agregarla, la PR-AUC pasa de 0.121 a 0.128 en el análisis de sensibilidad, Sección~\ref{sec:sensibilidad}).
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.8\textwidth]{fuga.png}
-\caption{\textbf{El costo de hacer trampa sin querer.} PR-AUC de boosting en validación cruzada al agregar variables con fuga. Con el gasto en salud como predictor, el desempeño se cuadruplica, pero un modelo así no sirve: habría que conocer de antemano lo que se quiere predecir. La línea punteada es el azar.}
+\caption{\textbf{El costo de hacer trampa sin querer.} PR-AUC de boosting en validación cruzada al agregar variables con fuga. Con el gasto en salud como predictor, la PR-AUC pasa de 0.121 a 0.565, casi cinco veces, pero un modelo así no sirve: habría que conocer de antemano lo que se quiere predecir. La línea punteada es el azar.}
 \label{fig:fuga}
 \end{figure}
 
 \subsection{Variables del modelo}
+\label{sec:variables}
 
 \begin{table}[H]
 \centering
@@ -304,13 +383,15 @@ Grupo & Variables \\
 Ubicación & entidad, tamaño de localidad, estrato socioeconómico \\
 Jefe o jefa & sexo, edad ($<$30, 30--44, 45--59, 60--74, 75+), escolaridad agrupada \\
 Composición & tamaño del hogar, tipo de hogar, menores de 12 y adultos de 65+, proporciones de dependientes, ocupados y perceptores \\
-Afiliación$^\ast$ & seguridad social (de alguien y del jefe), proporción sin afiliación, IMSS-Bienestar, seguro privado \\
+Afiliación$^\ast$ & seguridad social (de alguien, del jefe y proporción de integrantes), proporción sin afiliación, proporción sin acceso, IMSS-Bienestar, seguro privado \\
 Discapacidad$^\ast$ & alguien con discapacidad, cuántos, si es el jefe, dificultad leve \\
 Composición fina$^\ast$ & menores de 5 años, mujeres de 15 a 49, jefe en pareja \\
 \bottomrule
 \multicolumn{2}{l}{\footnotesize $^\ast$ Construidas a partir de la tabla de personas.}
 \end{tabularx}
 \end{table}
+
+Tener seguridad social es estar afiliado al IMSS, al ISSSTE, al ISSSTE estatal o a Pemex; sin afiliación es no estar en ninguna institución, y sin acceso es, además, decir que no lo atenderían en un instituto público. Hay discapacidad cuando alguien tiene mucha dificultad o no puede realizar alguna de ocho actividades; la dificultad leve (poca dificultad) se registra aparte.
 
 Usamos proporciones en lugar de conteos para evitar redundancia y agrupamos las categorías con muy pocos casos. Las variables de vivienda no aportaron información nueva. Las variables del diseño muestral (factor, UPM) describen cómo se seleccionó al hogar, no al hogar mismo, así que no se usan como predictores.
 
@@ -340,16 +421,29 @@ Probamos de lo más sencillo a lo más flexible para ver si la complejidad valí
 \label{fig:pipeline}
 \end{figure}
 
+\textbf{Baseline.} Antes de entrenar los modelos candidatos fijamos un punto de referencia, para saber cuánto aporta el aprendizaje de máquina sobre alternativas más simples. Son tres peldaños de dificultad creciente:
+\begin{enumerate}
+  \item \textbf{Azar.} Cada hogar recibe un puntaje aleatorio. Es el piso: cualquier modelo útil debe superarlo. Para las métricas de probabilidad, como el Brier, equivale a asignar la prevalencia a todos los hogares (la ``referencia'' de las figuras).
+  \item \textbf{Regla simple.} Un puntaje sin entrenamiento, construido a partir de los patrones del análisis exploratorio: la edad del jefe o jefa dividida entre 10, más 2 puntos si hay al menos un adulto de 65 años o más, más 2 si no hay ocupados. Las ponderaciones son ilustrativas y no se calibraron con los datos.
+  \item \textbf{Regresión logística con las variables del hogar.} Usa 16 variables de \texttt{concentradohogar} (sociodemográficas y de composición, sin ingreso), con las categóricas como indicadoras y las numéricas estandarizadas. Se entrena sin pesos, como los demás modelos; el factor de expansión se usa solo al evaluar.
+\end{enumerate}
+El baseline se entrena y se evalúa con la misma partición y las mismas métricas que los modelos candidatos.
+
 \begin{table}[H]
 \centering
-\caption{Modelos comparados (scikit-learn \cite{pedregosa2011}). La búsqueda en malla usó validación cruzada de 5 particiones y eligió por PR-AUC; todos se probaron con y sin pesos de clase.}
+\caption{Baseline y modelos candidatos (scikit-learn \cite{pedregosa2011}). El baseline no se ajustó. En los candidatos, la búsqueda en malla usó validación cruzada de 5 particiones y eligió por PR-AUC; todos se probaron con y sin pesos de clase.}
 \label{tab:modelos}
 \small
 \begin{tabularx}{\textwidth}{l X X}
 \toprule
 Modelo & Por qué & Hiperparámetros \\
 \midrule
-Referencia & Asigna la prevalencia a todos. Es el piso. & — \\
+\multicolumn{3}{l}{\emph{Baseline}} \\
+Azar & Puntaje aleatorio. Es el piso. & — \\
+Regla simple & Puntaje sin entrenar: edad del jefe, adulto de 65+ y ausencia de ocupados. & — \\
+Reg. logística (hogares) & Con las 16 variables de \texttt{concentradohogar}. Es el punto de comparación. & $C=1$, ridge \\
+\midrule
+\multicolumn{3}{l}{\emph{Modelos candidatos}} \\
 Reg. logística & Interpretable y bien calibrada \cite{hastie2009}. & $C\in\{0.01,\ldots,10\}$, lasso o ridge \\
 Árbol & Reglas legibles, pero inestable \cite{hastie2009}. & profundidad, hoja mínima \\
 Random forest & Promedia 300 árboles \cite{breiman2001}. & variables por corte, hoja mínima \\
@@ -358,7 +452,7 @@ Boosting & Suele ganar en datos tabulares \cite{friedman2001}. & tasa, hojas, re
 \end{tabularx}
 \end{table}
 
-Comparamos tres conjuntos de variables: \emph{base} (solo la tabla de hogares), \emph{con población} (base más afiliación, discapacidad y composición) y \emph{con proxys de ingreso}. Elegimos \emph{con población}. La semilla es 42 en todo el proceso.
+Los modelos candidatos se probaron con tres conjuntos de variables: \emph{base} (solo la tabla de hogares, con la entidad y algunas variables reescritas como proporciones), \emph{con población} (base más afiliación, discapacidad y composición) y \emph{con proxys de ingreso}. Elegimos \emph{con población}. La semilla es 42 en todo el proceso.
 
 % ---------------------------------------------------------------------------
 \section{Evaluación y validación}
@@ -393,13 +487,13 @@ Prueba (20\,\%) & 17\,600 & 617 & métricas finales, una sola vez \\
 Un modelo que dice ``nadie tendrá \GC{}'' acierta en el 96.5\,\% de los casos y no sirve para nada.
 \end{decision}
 
-\textbf{Métricas.} La principal es la \textbf{PR-AUC}, recomendada para eventos raros, en la que el azar obtiene 0.035 \cite{saito2015}. Las \textbf{de negocio} son el recall y la precisión en el top 10, 20 y 30\,\%. Además revisamos la ROC-AUC, la \textbf{calibración} (si el modelo dice 12\,\%, ¿ocurre el 12\,\%?), \textbf{conformal prediction} y el desempeño \textbf{por grupo}, que es un tema de equidad.
+\textbf{Métricas.} La principal es la \textbf{PR-AUC}, recomendada para eventos raros, cuyo valor de referencia al azar es la prevalencia (0.035) \cite{saito2015}. Las \textbf{de negocio} son la cobertura (el recall) y la precisión en el top 10, 20 y 30\,\%. La cobertura es el porcentaje de los hogares con \GC{} que quedan dentro del 10, 20 o 30\,\% de hogares con mayor puntaje; al azar equivale al porcentaje priorizado. Ambas se calculan ponderando por el factor de expansión, así que el porcentaje de hogares se refiere a la población. Además revisamos la ROC-AUC (0.5 al azar), la \textbf{calibración} (si el modelo dice 12\,\%, ¿ocurre el 12\,\%?), \textbf{conformal prediction} y el desempeño \textbf{por grupo}, que es un tema de equidad.
 
 \begin{decision}{Decisión: el factor de expansión solo se usa al evaluar}
 \textbf{No se usa al entrenar:} las variables con las que se diseñó el muestreo ya están en el modelo, y los pesos harían que unos cuantos hogares dominaran el ajuste \cite{kish1965}. Probamos entrenar con pesos y el resultado empeora (0.122 frente a 0.127). \textbf{Sí se usa al evaluar:} el ``top 20\,\%'' tiene que ser el 20\,\% de los hogares de México, no de los registros de la encuesta.
 \end{decision}
 
-Los intervalos de confianza en prueba se calcularon con \emph{bootstrap}, remuestreando UPM completas.
+La validación cruzada es de 5 particiones, estratificada y agrupada por UPM, sobre el conjunto de entrenamiento; se reporta el promedio y la desviación estándar entre particiones. Los intervalos de confianza en prueba se calcularon con \emph{bootstrap}, remuestreando UPM completas.
 
 % ---------------------------------------------------------------------------
 \section{Resultados}
@@ -409,12 +503,41 @@ Los intervalos de confianza en prueba se calcularon con \emph{bootstrap}, remues
 La regresión logística ordena a los hogares unas tres veces mejor que el azar. Con el 20\,\% del presupuesto alcanza al 56\,\% de los casos.
 \end{ideaclave}
 
+\subsection{De lo sencillo a lo elegido}
+
+\begin{table}[H]
+\centering
+\caption{Escalera del baseline y modelo elegido en el conjunto de prueba, ponderado con el factor de expansión. La cobertura es el porcentaje de los hogares con \GC{} que se alcanzan al atender al 10, 20 o 30\,\% de mayor puntaje.}
+\label{tab:escalera}
+\small
+\begin{tabular}{l c c c c c}
+\toprule
+ & PR-AUC & ROC-AUC & \multicolumn{3}{c}{Cobertura} \\
+\cmidrule(lr){4-6}
+Modelo & & & 10\,\% & 20\,\% & 30\,\% \\
+\midrule
+\emph{Baseline} \\
+Azar & 0.037 & 0.510 & 9.8\,\% & 22.6\,\% & 30.5\,\% \\
+Regla simple & 0.073 & 0.632 & 24.1\,\% & 37.8\,\% & 48.0\,\% \\
+Regresión logística (hogares) & 0.094 & 0.702 & 28.7\,\% & 43.8\,\% & 59.3\,\% \\
+\midrule
+\textbf{Regresión logística con población} & \textbf{0.111} & \textbf{0.752} & \textbf{32.9\,\%} & \textbf{55.6\,\%} & \textbf{65.9\,\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El azar reproduce lo esperado (PR-AUC cercana a la prevalencia, ROC-AUC cercana a 0.5 y coberturas cercanas al porcentaje priorizado), lo que valida el procedimiento de evaluación. La regla simple y la regresión logística con variables del hogar superan ampliamente al azar: la logística alcanza al 28.7\,\% de los casos con el 10\,\% de los hogares y al 59.3\,\% con el 30\,\%, casi tres y casi dos veces lo que se lograría al azar.
+
+La logística supera a la regla simple en PR-AUC y en las coberturas al 20 y 30\,\% (6 y 11 puntos). Al 10\,\%, la diferencia (28.7 frente a 24.1\,\%) es del orden del margen de error de la prueba, así que no es concluyente. Esto sugiere que, cuando la capacidad de atención es muy limitada, gran parte de la señal ya está en pocas características (la edad del jefe, los adultos mayores y la ausencia de ocupados), y que la ventaja de un modelo estimado aparece al ampliar la cobertura. En validación cruzada por UPM sobre el entrenamiento el orden es el mismo, con PR-AUC de 0.035 (azar), 0.080 (regla) y 0.095 (logística) y desviaciones entre particiones de 0.001, 0.011 y 0.013; diferencias de alrededor de 0.01 entre modelos cercanos no son concluyentes.
+
+Sobre ese piso, el modelo elegido (logística con la información de las personas) sube la PR-AUC a 0.111 y la cobertura al 20\,\% a 55.6\,\%, unos 12 puntos más que el baseline. El conjunto \emph{base} de los modelos candidatos, que agrega la entidad a las variables del hogar, queda casi igual que el baseline (PR-AUC de 0.097 y cobertura al 20\,\% de 45.3\,\%). Al comparar el mismo modelo con y sin las variables de la tabla de personas, con \emph{bootstrap} por UPM, la mejora es de 0.014 en PR-AUC (intervalo de 0.004 a 0.025) y de unos 10 puntos en la cobertura al 20\,\% (intervalo de 4.6 a 15.1), por lo que no parece producto del azar (Fig.~\ref{fig:basepob}).
+
 \subsection{Comparación de modelos}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.8\textwidth]{cv_modelos.png}
-\caption{\textbf{Validación cruzada.} PR-AUC de cada modelo en las 5 particiones (puntos) y su promedio (raya). Todos superan con claridad a la referencia, y las diferencias entre la logística, el boosting y el random forest son menores que la variación entre particiones.}
+\caption{\textbf{Validación cruzada.} PR-AUC de cada modelo en las 5 particiones (puntos) y su promedio (raya). Todos superan con claridad a la referencia (azar), y las diferencias entre la logística, el boosting y el random forest son menores que la variación entre particiones.}
 \label{fig:cv}
 \end{figure}
 
@@ -427,7 +550,7 @@ La regresión logística ordena a los hogares unas tres veces mejor que el azar.
 \toprule
 Modelo & PR-AUC & Veces el azar & ROC-AUC & Brier \\
 \midrule
-Referencia & 0.034 & 1.0 & 0.500 & 0.033 \\
+Referencia (azar) & 0.034 & 1.0 & 0.500 & 0.033 \\
 \textbf{Regresión logística} & \textbf{0.111} & \textbf{3.2} & \textbf{0.752} & \textbf{0.032} \\
 Árbol de decisión & 0.096 & 2.8 & 0.719 & 0.191 \\
 Random forest & 0.104 & 3.0 & 0.730 & 0.114 \\
@@ -436,7 +559,7 @@ Boosting & 0.109 & 3.2 & 0.741 & 0.175 \\
 \end{tabular}
 \end{table}
 
-La logística tiene la mejor PR-AUC y es la única con un Brier menor que el de la referencia, es decir, la única con probabilidades confiables (Tabla~\ref{tab:resultados}). Los modelos de árboles con pesos balanceados inflan el riesgo.
+La logística tiene la mejor PR-AUC y es la única con un Brier menor que el del azar, es decir, la única con probabilidades confiables (Tabla~\ref{tab:resultados}). Los modelos de árboles con pesos balanceados inflan el riesgo.
 
 \begin{figure}[H]
 \centering
@@ -539,8 +662,8 @@ El modelo sencillo gana porque el límite está en la información, no en el alg
 
 \begin{enumerate}
   \item \textbf{El riesgo es predecible en parte.} Con datos fáciles de levantar, atender al 20\,\% de mayor riesgo alcanza al 56\,\% de los casos, frente al 20\,\% que se alcanzaría al azar.
-  \item \textbf{Lo sencillo basta.} La logística iguala a los modelos complejos y tiene probabilidades confiables.
-  \item \textbf{La información importa más que el algoritmo.} Preguntar por afiliación y discapacidad ayudó más que cualquier ajuste del modelo.
+  \item \textbf{Lo sencillo basta.} La logística iguala a los modelos complejos y tiene probabilidades confiables. Incluso una regla de tres criterios (edad del jefe, adultos mayores y ausencia de ocupados) alcanza al 37.8\,\% de los casos con el 20\,\% de los hogares.
+  \item \textbf{La información importa más que el algoritmo.} Preguntar por afiliación y discapacidad suma unos 10 puntos de cobertura al atender al 20\,\% de los hogares (intervalo de 4.6 a 15.1) frente a un modelo que solo usa datos del hogar, más que cualquier ajuste del algoritmo.
   \item \textbf{El modelo prioriza, no diagnostica.} Uno de cada diez hogares priorizados cae en \GC{}.
   \item \textbf{Las ciudades son el punto ciego.}
 \end{enumerate}
@@ -574,7 +697,7 @@ No invertir más en afinar algoritmos & Cambiar el modelo movió la PR-AUC menos
   \item \textbf{Es un solo trimestre:} el modelo encuentra hogares que se parecen a los que tuvieron \GC{}, pero no pronostica el siguiente trimestre.
   \item \textbf{La discapacidad puede estar contaminada:} se pregunta en la misma entrevista que el gasto, así que una enfermedad reciente puede reportarse como ``dificultad''.
   \item \textbf{La garantía de conformal es un promedio:} no se cumple necesariamente en cada subgrupo.
-  \item \textbf{Quedan fuera hogares vulnerables:} los 3\,417 hogares sin capacidad de pago positiva no están en el modelo principal.
+  \item \textbf{Quedan fuera hogares vulnerables:} los 3\,417 hogares sin ingreso disponible positivo (3.1\,\% de los hogares del país) no están en el modelo principal, y el 57\,\% de ellos sí gastó en salud.
   \item \textbf{Las relaciones son de asociación, no de causa:} las variables importantes no dicen qué intervención reduce el riesgo.
 \end{itemize}
 
@@ -594,7 +717,25 @@ Instituto Nacional de Estadística y Geografía (INEGI), ``Encuesta Nacional de 
 Instituto Nacional de Estadística y Geografía (INEGI), ``Encuesta Nacional de Ingresos y Gastos de los Hogares 2024. Nueva serie. Descripción de la base de datos,'' Aguascalientes, México, 2025. [En línea]. Disponible: \url{https://www.inegi.org.mx/contenidos/programas/enigh/nc/2024/microdatos/889463924494.pdf}
 
 \bibitem{vazquez2022}
-D. Vázquez, M. Agudelo y C. Dávila, ``Gasto catastrófico en salud en México y sus factores asociados: análisis de la Encuesta Nacional de Ingresos y Gastos de los Hogares, 2018,'' en \emph{La situación demográfica de México 2022}. Ciudad de México, México: Consejo Nacional de Población, 2022, pp. 63--78.
+D. Vázquez, M. Agudelo y C. Dávila, ``Gasto catastrófico en salud en México y sus factores asociados: análisis de la Encuesta Nacional de Ingresos y Gastos de los Hogares, 2018,'' en \emph{La situación demográfica de México 2022}. Ciudad de México, México: Consejo Nacional de Población, 2022, pp. 63--77.
+
+\bibitem{mexevalua2025a}
+México Evalúa, ``Gastos catastróficos en salud se disparan 64.5\,\% en 2024 frente a 2018,'' 2025. [En línea]. Disponible: \url{https://mexicoevalua.org/gastos-catastroficos-en-salud-se-disparan-64-5-en-2024-frente-a-2018-mexico-evalua/}
+
+\bibitem{ssa2017}
+Secretaría de Salud, Unidad de Análisis Económico, ``Gasto catastrófico en salud 2006-2016,'' 2017. [En línea]. Disponible: \url{https://www.gob.mx/cms/uploads/attachment/file/305040/Nota_Informativa_1_-_GastoCatastrofico_2006-2016.pdf}
+
+\bibitem{oliva2026}
+E. Oliva, S. Kuri, M. A. Colchero y S. Bautista-Arredondo, ``El gasto de bolsillo en salud en México, 2000-2022: factores que profundizan la desigualdad,'' \emph{Salud Pública de México}, vol. 68, no. 2, pp. 107--115, 2026, doi: 10.21149/17222.
+
+\bibitem{mexevalua2025b}
+México Evalúa, ``Gasto en salud: ENIGH 2024,'' \emph{Números de Erario}, 2025. [En línea]. Disponible: \url{https://numerosdeerario.mexicoevalua.org/wp-content/uploads/2025/07/gasto-en-salud-enigh-2024.pdf}
+
+\bibitem{oms2024}
+Organización Mundial de la Salud, ``Universal health coverage global monitoring report 2023'' [Preguntas y respuestas], 24 de julio de 2024. [En línea]. Disponible: \url{https://www.who.int/news-room/q-a-detail/tracking-universal-health-coverage}
+
+\bibitem{omsbm2021}
+Organización Mundial de la Salud y Banco Mundial, ``More than half a billion people pushed or pushed further into extreme poverty due to health care costs'' [Comunicado de prensa], 12 de diciembre de 2021. [En línea]. Disponible: \url{https://www.worldbank.org/en/news/press-release/2021/12/12/more-than-half-a-billion-people-pushed-into-extreme-poverty-due-to-health-care-costs}
 
 \bibitem{diaz2017}
 E. Díaz-González y J. B. Ramírez-García, ``Gastos catastróficos en salud, transferencias gubernamentales y remesas en México,'' \emph{Papeles de Población}, vol. 23, no. 91, pp. 65--91, 2017, doi: 10.22185/24487147.2017.91.004.
@@ -664,7 +805,7 @@ Boosting & tasa de aprendizaje 0.1, 15 hojas, hoja mínima de 20, sin regulariza
 
 \begin{table}[H]
 \centering
-\caption{PR-AUC promedio en validación cruzada al cambiar una decisión a la vez. La referencia es la regresión logística con población (0.127); las pruebas de fuga usan boosting (referencia 0.121). Para las definiciones del \GC{} se reporta además la mejora sobre el azar, porque cambian la prevalencia.}
+\caption{PR-AUC promedio en validación cruzada al cambiar una decisión a la vez. El punto de comparación es la regresión logística con población (0.127); las pruebas de fuga usan boosting (referencia 0.121). Para las definiciones del \GC{} se reporta además la mejora sobre el azar, porque cambian la prevalencia.}
 \label{tab:sensibilidad}
 \small
 \begin{tabular}{l c l}
@@ -699,13 +840,13 @@ Umbral 30\,\%, ingreso monetario (elegida) & 0.127 & 3.5\,\%; 3.6$\times$ \\
 Ingreso corriente en el denominador & 0.067 & 2.0\,\%; 3.3$\times$ \\
 Umbral de 20\,\% & 0.163 & 5.4\,\%; 3.0$\times$ \\
 Umbral de 40\,\% & 0.102 & 2.6\,\%; 4.0$\times$ \\
-Incluir hogares sin capacidad de pago & 0.181 & 5.5\,\%; 3.3$\times$ \\
+Incluir hogares sin ingreso disponible positivo & 0.181 & 5.5\,\%; 3.3$\times$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Reproducibilidad}
 
-Todo el análisis se puede reproducir desde el repositorio del proyecto. El entorno se instala con \texttt{uv sync}; los datos se descargan del sitio del INEGI con \texttt{src/descargar\_datos.py}; los notebooks \texttt{02\_eda}, \texttt{03\_limpieza}, \texttt{04\_modelos}, \texttt{05\_evaluacion} y \texttt{06\_sensibilidad} se ejecutan en orden; y las figuras de este reporte se generan con \texttt{reporte/generar\_figuras.py}. La semilla aleatoria es 42 en todos los pasos.
+Todo el análisis se puede reproducir desde el repositorio del proyecto. El entorno se instala con \texttt{uv sync}; los datos se descargan del sitio del INEGI con \texttt{src/descargar\_datos.py}; los notebooks \texttt{02\_eda}, \texttt{03\_limpieza}, \texttt{04\_modelos}, \texttt{05\_evaluacion} y \texttt{06\_sensibilidad} se ejecutan en orden, y el baseline se corre con \texttt{ana\_04\_baseline\_particion\_pau}; y las figuras de este reporte se generan con \texttt{reporte/generar\_figuras.py}. La semilla aleatoria es 42 en todos los pasos.
 
 \end{document}
