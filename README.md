@@ -10,7 +10,7 @@
 ![ENIGH 2024](https://img.shields.io/badge/Datos-ENIGH%202024-287D8E?style=flat-square)
 ![ITAM](https://img.shields.io/badge/ITAM-2026-006341?style=flat-square)
 
-Proyecto final de Aprendizaje de Máquina · ITAM · Diciembre de 2026
+Proyecto final de Aprendizaje de Máquina · ITAM · 13 de Diciembre de 2026
 
 [![Leer reporte final (PDF)](https://img.shields.io/badge/LEER%20REPORTE%20FINAL-PDF-B42318?style=for-the-badge&logo=adobeacrobatreader&logoColor=white)](reporte/reporte.pdf)
 
