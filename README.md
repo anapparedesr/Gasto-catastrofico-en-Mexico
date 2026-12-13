@@ -3,7 +3,11 @@
 ¿Se puede identificar qué hogares tienen más riesgo de caer en un **gasto catastrófico en salud** (GC) sin preguntarles cuánto ganan ni cuánto gastan? Con la ENIGH 2024 entrenamos un modelo que ordena a los hogares de más a menos riesgo. Si se atiende al 20% de mayor riesgo, se alcanza al **56% de los hogares con GC**, 2.8 veces más que eligiendo al azar.
 
 Proyecto final de Aprendizaje de máquina, ITAM (diciembre de 2026).
-**Equipo:** Ana Paredes, Paulina Garza, Felipe Castro y Andrea Arredondo.
+**Equipo:** 
+- Ana Paredes - clave única: 225402
+- Paulina Garza - clave única: 188456
+- Felipe Castro - clave única: 181417
+- Andrea Arredondo - clave única: 214803
 
 ## Datos
 
