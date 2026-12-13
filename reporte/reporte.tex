@@ -500,7 +500,7 @@ Con \emph{conformal prediction} \cite{vovk2005,angelopoulos2021}, cada hogar rec
 El modelo sencillo gana porque el límite está en la información, no en el algoritmo. Lo que más pesa es el tamaño del hogar, la entidad, la edad del jefe, la afiliación y la discapacidad.
 \end{ideaclave}
 
-\textbf{¿Por qué gana la logística?} Random forest y boosting no le ganan, lo que indica que la relación entre las variables y el riesgo es casi aditiva. Para la operación es una buena noticia: la logística es fácil de explicar y de auditar, y se puede implementar incluso en una hoja de cálculo.
+\textbf{¿Por qué gana la logística?} Random forest y boosting no le ganan, y tampoco juntar varios modelos: el promedio de logística, random forest y boosting, o un \emph{stacking} de los tres, queda entre 0.124 y 0.126, frente a 0.127 de la logística sola (Tabla~\ref{tab:sensibilidad}). Los modelos se equivocan en los mismos hogares, así que combinarlos no aporta. Esto indica que la relación entre las variables y el riesgo es casi aditiva. Para la operación es una buena noticia: la logística es fácil de explicar y de auditar, y se puede implementar incluso en una hoja de cálculo.
 
 \begin{figure}[H]
 \centering
@@ -693,6 +693,11 @@ Entrenar con factor de expansión & 0.122 & peor \\
 Entrenar solo con hogares que gastaron en salud & 0.122 & peor \\
 Particiones al azar en vez de por UPM & 0.127 & sin optimismo detectable \\
 Con 25\,\% / 50\,\% de los datos de entrenamiento & 0.118 / 0.123 & más datos ayudarían \\
+\midrule
+\multicolumn{3}{l}{\emph{Ensambles de varios modelos}} \\
+Promedio logística + random forest + boosting & 0.124 & peor \\
+Promedio logística + boosting & 0.126 & igual (mejora en 2 de 5) \\
+\emph{Stacking} logística + random forest + boosting & 0.126 & igual (mejora en 1 de 5) \\
 \midrule
 \multicolumn{3}{l}{\emph{Definición del \GC{} (prevalencia; veces el azar)}} \\
 Umbral 30\,\%, ingreso monetario (elegida) & 0.127 & 3.5\,\%; 3.6$\times$ \\
